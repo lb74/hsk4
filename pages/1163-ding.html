@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSK4 · 1163 · 订</title>
+<style>
+  :root{
+    --red:#d62828; --red-soft:#e76f6f; --green:#1f8a4c; --ink:#1b1b1b; --muted:#6b6b6b;
+    --paper:#fbfcf7; --grid:#dfe9f3; --grid-strong:#c9d9ea; --blue:#2f5d9e; --card:#ffffffd9;
+    --zh:"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC",serif;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--ui); color:var(--ink); line-height:1.5;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid-strong) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px),
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+  }
+  .page{max-width:1080px;margin:0 auto;padding:20px 28px 60px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-bottom:2px solid var(--blue);padding-bottom:8px;margin-bottom:22px;flex-wrap:wrap}
+  .badge{font-weight:700;color:#fff;background:var(--red);padding:4px 10px;border-radius:6px;font-size:14px;letter-spacing:.5px}
+  .tabs{display:flex;gap:6px}
+  .tabs a{font-family:var(--zh);font-size:22px;color:var(--blue);text-decoration:none;font-weight:700;
+    border:2px solid var(--blue);border-bottom:none;border-radius:14px 14px 0 0;padding:2px 14px;background:#eef3fb}
+  .tabs a:hover{background:#dce7f7}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .toggle{border:1px solid #b9c7da;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+  .toggle[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .controls label{color:var(--muted)}
+  .toggle.learn[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+  .controls select{font:inherit;border:1px solid #b9c7da;border-radius:6px;padding:3px 6px;background:#fff}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:32px;align-items:start}
+  .chars{display:flex;cursor:pointer;width:max-content}
+  .mi{position:relative;width:150px;height:150px;border:3px solid var(--red);margin-left:-3px;background:#fff8}
+  .mi:first-child{margin-left:0}
+  .mi svg{position:absolute;inset:0;width:100%;height:100%}
+  .mi span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--zh);font-size:118px;line-height:1;color:#111}
+  .chars:hover .mi span{color:var(--red)}
+  .reading{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+  .reading .py{font-size:44px;font-weight:500;letter-spacing:.5px}
+  .reading .dash{font-size:40px;color:var(--muted)}
+  .reading .vi{font-size:40px;font-weight:500}
+  .meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid #cdd6e3;background:#fff}
+  .chip.hv{border-color:#e7b4b4;color:var(--red);font-weight:700;letter-spacing:1px}
+
+  .grammar-box{font-size:17px}
+  .grammar-box .lead{color:var(--red-soft);font-weight:600;margin:0 0 10px}
+  .rule{margin:0 0 12px}
+  .rule .name{font-weight:700}
+  .rule.g{color:var(--green)} .rule.r{color:var(--red)}
+  .formula{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px}
+  .formula b{font-family:var(--zh);font-size:20px;font-weight:700}
+  .formula i{font-style:normal;border:1px dashed currentColor;border-radius:6px;padding:0 6px;font-size:14px}
+  .colloc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .colloc button{font:inherit;cursor:pointer;background:#fff;border:1px solid #d9dfe8;border-radius:10px;padding:4px 10px;text-align:left}
+  .colloc button:hover{border-color:var(--red)}
+  .colloc .z{font-family:var(--zh);font-size:20px;display:block;line-height:1.2}
+  .colloc .p{font-size:12px;color:var(--muted)}
+  .colloc .v{font-size:12px;color:var(--blue)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:38px}
+  h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:20px;color:var(--blue)}
+  h2 .zh{font-family:var(--zh);font-size:30px;color:var(--red)}
+  h2 small{font-weight:400;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:16px 18px;backdrop-filter:blur(1px)}
+
+  /* sentence line */
+  .s{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+  .say{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--red);background:#fff;color:var(--red);
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+  .say:hover{background:#fff0f0}
+  .say.playing{background:var(--red);color:#fff;animation:pulse 1s infinite}
+  .say svg{width:17px;height:17px}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px #d6282822}}
+  .zh-line{font-family:var(--zh);font-size:25px;line-height:1.45}
+  .zh-line em{font-style:normal;color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
+  .py-line{font-size:15px;color:#4a5a70;margin-top:1px}
+  .vi-line{font-size:15px;color:var(--green);margin-top:2px}
+  body.hide-py .py-line{display:none}
+  body.hide-vi .vi-line{display:none}
+
+  /* grammar detail */
+  .gram-list{display:grid;gap:14px}
+  .gram-item h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
+  .gram-item h3 .n{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 7px;margin-right:6px;font-size:14px}
+  .gram-item .formula{color:var(--green);margin-bottom:6px}
+  .gram-item .note{font-size:14px;color:var(--muted);margin:0 0 6px}
+  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  .compare div{background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:10px}
+  .compare .w{font-family:var(--zh);font-size:24px;color:var(--red)}
+  .compare p{margin:4px 0 0;font-size:14px}
+  .wrong{color:#a11;text-decoration:line-through;text-decoration-thickness:2px}
+  .right{color:var(--green)}
+  .err .s{margin-top:6px}
+
+  /* Q&A */
+  .qa{display:grid;gap:12px}
+  .qa-item{background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:12px 16px}
+  .qa-item .tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:4px}
+  .qa-item .q .tag{background:#e8eefa;color:var(--blue)}
+  .qa-item .a .tag{background:#e7f5ec;color:var(--green)}
+  .qa-item .a{margin-top:8px;padding-top:8px;border-top:1px dashed #d5dbe4}
+
+  /* long questions */
+  ol.long{list-style:none;counter-reset:q;padding:0;margin:0;display:grid;gap:14px}
+  ol.long > li{counter-increment:q;background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:14px 16px 12px 58px;position:relative}
+  ol.long > li::before{content:counter(q) ".";position:absolute;left:18px;top:14px;font-size:24px;font-weight:700;color:var(--ink)}
+  .hint-btn{margin-top:10px;font:inherit;font-size:14px;cursor:pointer;background:none;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:3px 12px}
+  .hint-btn:hover{background:#e7f5ec}
+  .hint{display:none;margin-top:10px;padding:10px 12px;background:#f3faf5;border-left:3px solid var(--green);border-radius:6px}
+  .hint.open{display:block}
+  .hint .lbl{font-size:12px;color:var(--green);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+
+  .foot{margin-top:40px;display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+  .foot a{color:var(--blue);text-decoration:none}
+  .warn{display:none;background:#fff4e5;border:1px solid #f0c27a;color:#8a5300;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr}
+    .mi{width:120px;height:120px}.mi span{font-size:94px}
+    .reading .py,.reading .vi{font-size:32px}
+    .compare{grid-template-columns:1fr}
+    .tabs{display:none}
+  }
+  @media print{
+    .controls,.say,.hint-btn,.foot{display:none}
+    .hint{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div style="display:flex;gap:10px;align-items:center">
+      <a href="../index.html#tu-vung" class="badge" id="backLink" style="text-decoration:none" title="Về danh sách từ">← Danh sách</a>
+      <span class="badge" id="badge"></span>
+      <nav class="tabs">
+        <a href="#yufa">语法</a><a href="#wenda">问答</a><a href="#taolun">讨论</a>
+      </nav>
+    </div>
+    <div class="controls">
+      <button class="toggle learn" id="tLearn" aria-pressed="false">Đánh dấu đã thuộc</button>
+      <button class="toggle" id="tPy" aria-pressed="true">Pinyin</button>
+      <button class="toggle" id="tVi" aria-pressed="true">Tiếng Việt</button>
+      <label for="rate">Tốc độ</label>
+      <select id="rate">
+        <option value="0.6">Chậm</option>
+        <option value="0.85" selected>Vừa</option>
+        <option value="1">Thường</option>
+      </select>
+    </div>
+  </div>
+  <div class="warn" id="warn">Trình duyệt này chưa có giọng đọc tiếng Trung (zh-CN). Trên macOS: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → tải giọng Chinese (Mandarin, China), ví dụ “Tingting”.</div>
+
+  <div id="app"></div>
+</div>
+
+<!-- File âm thanh tạo sẵn bởi tools/build_audio.py -->
+<script src="audio/1163/map.js"></script>
+<script>
+/* ======================= DỮ LIỆU TỪ VỰNG ======================= */
+const WORD = {
+  id: 1163,
+  hanzi: "订",
+  pinyin: "dìng",
+  hanviet: "ĐÍNH",
+  pos: "Động từ · 动",
+  meaning: "đặt trước (vé, phòng, món); ký kết, lập ra",
+  english: "to book, to reserve, to order; to conclude (an agreement)",
+  lead: "Động từ, nghĩa thường gặp nhất là “đặt trước”: 订票、订房间、订餐、订外卖. Nghĩa thứ hai là “ký kết, lập ra” một văn bản thỏa thuận: 订合同、订计划. Dễ nhầm với 定 (quyết định, định ra) vì cùng âm dìng.",
+  rules: [
+    { cls: "g", name: "Đặt trước:", formula: ["订", "+", "票 / 房间 / 餐 / 座位"], note: "订机票、订酒店、订外卖、订了两个座位" },
+    { cls: "r", name: "Ký kết, lập ra:", formula: ["订", "+", "合同 / 计划 / 规则"], note: "跟公司订合同、订一个学习计划" },
+  ],
+  collocations: [
+    { zh: "订票", py: "dìng piào", vi: "đặt vé" },
+    { zh: "订房间", py: "dìng fángjiān", vi: "đặt phòng" },
+    { zh: "订外卖", py: "dìng wàimài", vi: "đặt đồ ăn mang đến" },
+    { zh: "订座位", py: "dìng zuòwèi", vi: "đặt chỗ ngồi" },
+    { zh: "订合同", py: "dìng hétong", vi: "ký hợp đồng" },
+    { zh: "预订", py: "yùdìng", vi: "đặt trước" },
+  ],
+  grammar: [
+    {
+      title: "订 + Danh từ (đặt trước)",
+      formula: ["订", "+", "机票 / 酒店 / 座位"],
+      note: "Dùng khi đặt vé, phòng, chỗ, đồ ăn trước khi dùng.",
+      ex: [
+        {
+          zh: "放假前一定要早点儿<em>订</em>票，不然就买不到了。",
+          py: "Fàngjià qián yídìng yào zǎo diǎnr dìng piào, bùrán jiù mǎi bu dào le.",
+          vi: "Trước kỳ nghỉ nhất định phải đặt vé sớm, nếu không sẽ không mua được.",
+        },
+      ],
+    },
+    {
+      title: "订 + 好 / 到 / 了 (bổ ngữ, trợ từ)",
+      formula: ["订", "+", "好 / 到", "+", "了"],
+      note: "订好了: đặt xong rồi; 订到了: đặt được rồi; 没订到: không đặt được.",
+      ex: [
+        {
+          zh: "酒店我已经<em>订</em>好了，就在海边。",
+          py: "Jiǔdiàn wǒ yǐjīng dìng hǎo le, jiù zài hǎibiān.",
+          vi: "Khách sạn tôi đặt xong rồi, ngay cạnh biển.",
+        },
+        {
+          zh: "那家饭馆太火了，我们没<em>订</em>到位子。",
+          py: "Nà jiā fànguǎn tài huǒ le, wǒmen méi dìngdào wèizi.",
+          vi: "Quán đó đông khách quá, chúng tôi không đặt được chỗ.",
+        },
+      ],
+    },
+    {
+      title: "帮 / 给 + Người + 订 + Danh từ",
+      formula: ["帮 / 给", "+", "[Người]", "+", "订", "+", "[Danh từ]"],
+      note: "Đặt giúp ai, đặt cho ai.",
+      ex: [
+        {
+          zh: "你能帮我<em>订</em>一张明天去上海的机票吗？",
+          py: "Nǐ néng bāng wǒ dìng yì zhāng míngtiān qù Shànghǎi de jīpiào ma?",
+          vi: "Bạn có thể đặt giúp tôi một vé máy bay đi Thượng Hải ngày mai không?",
+        },
+      ],
+    },
+    {
+      title: "在 + Nơi / 网上 + 订 (đặt qua đâu)",
+      formula: ["在", "+", "网上 / 手机上", "+", "订", "+", "[Danh từ]"],
+      note: "Nói kênh đặt hàng, đặt chỗ.",
+      ex: [
+        {
+          zh: "中午太忙了，我们在手机上<em>订</em>外卖吧。",
+          py: "Zhōngwǔ tài máng le, wǒmen zài shǒujī shang dìng wàimài ba.",
+          vi: "Buổi trưa bận quá, chúng ta đặt đồ ăn trên điện thoại đi.",
+        },
+      ],
+    },
+    {
+      title: "跟 + Người + 订 + 合同 (ký kết)",
+      formula: ["跟", "+", "[Người / Công ty]", "+", "订", "+", "合同"],
+      note: "Nghĩa “ký kết thỏa thuận”, hay dùng trong công việc. Cũng nói 签合同.",
+      ex: [
+        {
+          zh: "我们下个月要跟这家公司<em>订</em>合同。",
+          py: "Wǒmen xià gè yuè yào gēn zhè jiā gōngsī dìng hétong.",
+          vi: "Tháng sau chúng tôi sẽ ký hợp đồng với công ty này.",
+        },
+      ],
+    },
+  ],
+  compare: [
+    {
+      w: "订",
+      py: "dìng",
+      text: "Đặt trước (vé, phòng, món); ký kết (合同). Bộ 讠 (ngôn) – liên quan đến thỏa thuận.",
+    },
+    { w: "定", py: "dìng", text: "Quyết định, định ra (thời gian, địa điểm, kế hoạch): 定时间、定下来、说定了." },
+    { w: "买", py: "mǎi", text: "Mua (trả tiền lấy hàng). 订 nhấn mạnh việc đặt trước, có thể chưa trả tiền." },
+  ],
+  errors: [
+    {
+      wrong: "我们定了一个房间。",
+      right: "我们订了一个房间。",
+      py: "Wǒmen dìngle yí gè fángjiān.",
+      vi: "Chúng tôi đã đặt một phòng. (Đặt phòng, đặt vé dùng 订, không dùng 定)",
+    },
+    {
+      wrong: "我帮你订了一个机票。",
+      right: "我帮你订了一张机票。",
+      py: "Wǒ bāng nǐ dìngle yì zhāng jīpiào.",
+      vi: "Tôi đã đặt giúp bạn một vé máy bay. (Lượng từ của vé là 张, không dùng 个)",
+    },
+  ],
+  qa: [
+    {
+      q: { zh: "你<em>订</em>好酒店了吗？", py: "Nǐ dìng hǎo jiǔdiàn le ma?", vi: "Bạn đặt khách sạn xong chưa?" },
+      a: {
+        zh: "<em>订</em>好了，<em>订</em>了三个晚上。",
+        py: "Dìng hǎo le, dìngle sān gè wǎnshang.",
+        vi: "Đặt xong rồi, đặt ba đêm.",
+      },
+    },
+    {
+      q: {
+        zh: "今天晚上的饭馆要提前<em>订</em>位子吗？",
+        py: "Jīntiān wǎnshang de fànguǎn yào tíqián dìng wèizi ma?",
+        vi: "Nhà hàng tối nay có phải đặt chỗ trước không?",
+      },
+      a: {
+        zh: "要，周末人很多，不<em>订</em>可能要等一个小时。",
+        py: "Yào, zhōumò rén hěn duō, bú dìng kěnéng yào děng yí gè xiǎoshí.",
+        vi: "Phải, cuối tuần đông lắm, không đặt có khi phải đợi một tiếng.",
+      },
+    },
+    {
+      q: {
+        zh: "中午吃什么？要不要<em>订</em>外卖？",
+        py: "Zhōngwǔ chī shénme? Yào bu yào dìng wàimài?",
+        vi: "Trưa ăn gì? Có đặt đồ ăn không?",
+      },
+      a: {
+        zh: "好啊，我想吃饺子，你<em>订</em>吧。",
+        py: "Hǎo a, wǒ xiǎng chī jiǎozi, nǐ dìng ba.",
+        vi: "Được đấy, tôi muốn ăn sủi cảo, bạn đặt đi.",
+      },
+    },
+    {
+      q: { zh: "你一般在哪儿<em>订</em>机票？", py: "Nǐ yìbān zài nǎr dìng jīpiào?", vi: "Bạn thường đặt vé máy bay ở đâu?" },
+      a: {
+        zh: "在手机软件上<em>订</em>，可以比较价格，很方便。",
+        py: "Zài shǒujī ruǎnjiàn shang dìng, kěyǐ bǐjiào jiàgé, hěn fāngbiàn.",
+        vi: "Đặt trên ứng dụng điện thoại, có thể so sánh giá, rất tiện.",
+      },
+    },
+    {
+      q: {
+        zh: "你们跟那家公司的合同<em>订</em>了吗？",
+        py: "Nǐmen gēn nà jiā gōngsī de hétong dìng le ma?",
+        vi: "Hợp đồng của các anh với công ty kia ký chưa?",
+      },
+      a: { zh: "还没有，价格还要再谈谈。", py: "Hái méiyǒu, jiàgé hái yào zài tántan.", vi: "Chưa, giá cả còn phải bàn thêm." },
+    },
+  ],
+  discuss: [
+    {
+      q: {
+        zh: "现在很多人习惯在网上<em>订</em>酒店，你觉得网上的照片可信吗？",
+        py: "Xiànzài hěn duō rén xíguàn zài wǎng shang dìng jiǔdiàn, nǐ juéde wǎng shang de zhàopiàn kěxìn ma?",
+        vi: "Bây giờ nhiều người quen đặt khách sạn trên mạng, bạn thấy ảnh trên mạng có đáng tin không?",
+      },
+      a: {
+        zh: "不能全信。有的酒店把照片拍得特别漂亮，可是真正的房间又小又旧。所以我<em>订</em>之前会认真看看别的客人的评价。",
+        py: "Bù néng quán xìn. Yǒu de jiǔdiàn bǎ zhàopiàn pāi de tèbié piàoliang, kěshì zhēnzhèng de fángjiān yòu xiǎo yòu jiù. Suǒyǐ wǒ dìng zhīqián huì rènzhēn kànkan bié de kèrén de píngjià.",
+        vi: "Không thể tin hoàn toàn. Có khách sạn chụp ảnh cực kỳ đẹp, nhưng phòng thật thì vừa nhỏ vừa cũ. Vì vậy trước khi đặt tôi sẽ xem kỹ đánh giá của những khách khác.",
+      },
+    },
+    {
+      q: {
+        zh: "很多上班族中午常常<em>订</em>外卖，你觉得这对健康有影响吗？",
+        py: "Hěn duō shàngbānzú zhōngwǔ chángcháng dìng wàimài, nǐ juéde zhè duì jiànkāng yǒu yǐngxiǎng ma?",
+        vi: "Nhiều dân văn phòng buổi trưa hay đặt đồ ăn ngoài, bạn thấy điều này có ảnh hưởng đến sức khỏe không?",
+      },
+      a: {
+        zh: "有一定影响。外卖一般油多、盐多，蔬菜比较少，长期吃对身体不好。如果有时间，最好自己带饭，或者选一些清淡的菜。",
+        py: "Yǒu yídìng yǐngxiǎng. Wàimài yìbān yóu duō, yán duō, shūcài bǐjiào shǎo, chángqī chī duì shēntǐ bù hǎo. Rúguǒ yǒu shíjiān, zuìhǎo zìjǐ dài fàn, huòzhě xuǎn yìxiē qīngdàn de cài.",
+        vi: "Có ảnh hưởng nhất định. Đồ ăn ngoài thường nhiều dầu, nhiều muối, ít rau, ăn lâu dài không tốt cho sức khỏe. Nếu có thời gian, tốt nhất là tự mang cơm, hoặc chọn những món thanh đạm.",
+      },
+    },
+    {
+      q: {
+        zh: "出去旅行，你喜欢提前把所有的票和酒店都<em>订</em>好，还是到了再说？",
+        py: "Chūqu lǚxíng, nǐ xǐhuan tíqián bǎ suǒyǒu de piào hé jiǔdiàn dōu dìng hǎo, háishi dàole zài shuō?",
+        vi: "Đi du lịch, bạn thích đặt trước hết vé và khách sạn, hay đến nơi rồi tính?",
+      },
+      a: {
+        zh: "我喜欢提前<em>订</em>好。这样比较便宜，也不用担心到了没地方住。不过行程不要安排得太满，留一点儿自由的时间更轻松。",
+        py: "Wǒ xǐhuan tíqián dìng hǎo. Zhèyàng bǐjiào piányi, yě bú yòng dānxīn dàole méi dìfang zhù. Búguò xíngchéng búyào ānpái de tài mǎn, liú yìdiǎnr zìyóu de shíjiān gèng qīngsōng.",
+        vi: "Tôi thích đặt trước. Như vậy rẻ hơn, cũng không lo đến nơi không có chỗ ở. Nhưng lịch trình đừng xếp kín quá, chừa chút thời gian tự do sẽ thoải mái hơn.",
+      },
+    },
+    {
+      q: {
+        zh: "有的人<em>订</em>了餐厅的位子，最后却不去也不通知。你怎么看这种行为？",
+        py: "Yǒu de rén dìngle cāntīng de wèizi, zuìhòu què bú qù yě bù tōngzhī. Nǐ zěnme kàn zhè zhǒng xíngwéi?",
+        vi: "Có người đặt chỗ ở nhà hàng, cuối cùng lại không đến cũng không báo. Bạn nghĩ sao về hành vi này?",
+      },
+      a: {
+        zh: "我觉得这样很不礼貌。餐厅为他留了位子，可能拒绝了别的客人，会损失很多钱。如果不能去，应该提前打个电话取消。",
+        py: "Wǒ juéde zhèyàng hěn bù lǐmào. Cāntīng wèi tā liúle wèizi, kěnéng jùjuéle bié de kèrén, huì sǔnshī hěn duō qián. Rúguǒ bù néng qù, yīnggāi tíqián dǎ gè diànhuà qǔxiāo.",
+        vi: "Tôi thấy như vậy rất bất lịch sự. Nhà hàng giữ chỗ cho người đó, có thể đã từ chối khách khác, sẽ thiệt hại nhiều tiền. Nếu không đi được thì nên gọi điện hủy trước.",
+      },
+    },
+    {
+      q: {
+        zh: "找工作的时候，跟公司<em>订</em>合同以前，你觉得要注意什么？",
+        py: "Zhǎo gōngzuò de shíhou, gēn gōngsī dìng hétong yǐqián, nǐ juéde yào zhùyì shénme?",
+        vi: "Khi tìm việc, trước khi ký hợp đồng với công ty, bạn nghĩ cần chú ý điều gì?",
+      },
+      a: {
+        zh: "一定要把合同看清楚，特别是工资、工作时间和休假这些内容。有不明白的地方要马上问，不要怕麻烦，签了以后再改就难了。",
+        py: "Yídìng yào bǎ hétong kàn qīngchu, tèbié shì gōngzī, gōngzuò shíjiān hé xiūjià zhèxiē nèiróng. Yǒu bù míngbai de dìfang yào mǎshàng wèn, búyào pà máfan, qiānle yǐhòu zài gǎi jiù nán le.",
+        vi: "Nhất định phải đọc kỹ hợp đồng, đặc biệt là các nội dung lương, thời gian làm việc và nghỉ phép. Chỗ nào chưa hiểu phải hỏi ngay, đừng ngại phiền, ký rồi mới sửa thì khó lắm.",
+      },
+    },
+  ],
+  prev: "1162-diao.html",
+  next: "1164-ding.html",
+};
+
+/* ======================= GIAO DIỆN ======================= */
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
+const MI = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#d62828" stroke-width=".7" stroke-dasharray="3 2" opacity=".75"><line x1="0" y1="50" x2="100" y2="50"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g></svg>';
+const plain = s => s.replace(/<[^>]+>/g, "");
+const esc = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+const sayBtn = zh => `<button class="say" data-say="${esc(plain(zh))}" title="Phát âm" aria-label="Phát âm">${ICON}</button>`;
+const sent = (o, tag = "") => `
+  <div class="s">${sayBtn(o.zh)}
+    <div><div class="zh-line">${tag}${o.zh}</div>
+      <div class="py-line">${o.py}</div>
+      <div class="vi-line">${o.vi}</div></div>
+  </div>`;
+const formula = parts => `<span class="formula">${parts.map(p => /[一-鿿]/.test(p) && !p.includes("[") ? `<b>${p}</b>` : (p === "+" || p === "|" ? `<span>${p}</span>` : `<i>${p}</i>`)).join("")}</span>`;
+
+function render(w) {
+  document.title = `HSK4 · ${w.id} · ${w.hanzi}`;
+  document.getElementById("badge").textContent = `HSK 4 · #${w.id}`;
+  const html = `
+  <div class="hero">
+    <div>
+      <div class="chars" data-say="${w.hanzi}" title="Bấm để nghe">
+        ${[...w.hanzi].map(c => `<div class="mi">${MI}<span>${c}</span></div>`).join("")}
+      </div>
+      <div class="reading">
+        ${sayBtn(w.hanzi)}
+        <span class="py">${w.pinyin}</span><span class="dash">–</span><span class="vi">${w.meaning}</span>
+      </div>
+      <div class="meta">
+        <span class="chip hv">${w.hanviet}</span>
+        <span class="chip">${w.pos}</span>
+        <span class="chip">EN: ${w.english}</span>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <p class="lead">${w.lead}</p>
+      ${w.rules.map(r => `<div class="rule ${r.cls}"><span class="name">${r.name}</span> ${formula(r.formula)}<div>${r.note}</div></div>`).join("")}
+      <div style="font-weight:700;margin-top:6px">Từ đi kèm thường gặp:</div>
+      <div class="colloc">
+        ${w.collocations.map(c => `<button data-say="${c.zh}"><span class="z">${c.zh}</span><span class="p">${c.py}</span> <span class="v">${c.vi}</span></button>`).join("")}
+      </div>
+    </div>
+  </div>
+
+  <section id="yufa">
+    <h2><span class="zh">语法</span> Cấu trúc ngữ pháp &amp; cách dùng</h2>
+    <div class="card gram-list">
+      ${w.grammar.map((g, i) => `
+        <div class="gram-item">
+          <h3><span class="n">${i + 1}</span>${g.title}</h3>
+          ${formula(g.formula)}
+          <p class="note">${g.note}</p>
+          ${g.ex.map(e => sent(e)).join("")}
+        </div>`).join("")}
+    </div>
+
+    <h2 style="margin-top:22px"><span class="zh">辨析</span> Phân biệt từ gần nghĩa</h2>
+    <div class="compare">
+      ${w.compare.map(c => `<div><span class="w">${c.w}</span> <span class="py-line" style="display:inline">${c.py}</span><p>${c.text}</p></div>`).join("")}
+    </div>
+
+    <h2 style="margin-top:22px"><span class="zh">易错</span> Lỗi thường gặp</h2>
+    <div class="card err">
+      ${w.errors.map(e => `
+        <div style="margin-bottom:10px">
+          <div class="zh-line"><span class="wrong">✗ ${e.wrong}</span></div>
+          ${sent({ zh: e.right, py: e.py, vi: e.vi }, '<span class="right">✓ </span>')}
+        </div>`).join("")}
+    </div>
+  </section>
+
+  <section id="wenda">
+    <h2><span class="zh">问答</span> 5 câu hỏi – trả lời <small>luyện cách dùng từ</small></h2>
+    <div class="qa">
+      ${w.qa.map((x, i) => `
+        <div class="qa-item">
+          <div class="q">${sent(x.q, `<span class="tag">问 ${i + 1}</span>`)}</div>
+          <div class="a">${sent(x.a, '<span class="tag">答</span>')}</div>
+        </div>`).join("")}
+    </div>
+  </section>
+
+  <section id="taolun">
+    <h2><span class="zh">讨论</span> 5 câu hỏi về đời sống thực tế <small>tự trả lời trước, rồi xem gợi ý</small></h2>
+    <ol class="long">
+      ${w.discuss.map(x => `
+        <li>
+          ${sent(x.q)}
+          <button class="hint-btn">Xem gợi ý trả lời</button>
+          <div class="hint"><div class="lbl">Gợi ý trả lời</div>${sent(x.a)}</div>
+        </li>`).join("")}
+    </ol>
+  </section>
+
+  <div class="foot">
+    <span>${w.prev ? `<a href="${w.prev}">← Từ trước</a>` : ""}</span>
+    <span>${w.next ? `<a href="${w.next}">Từ tiếp theo →</a>` : ""}</span>
+  </div>`;
+  document.getElementById("app").innerHTML = html;
+}
+render(WORD);
+
+/* ======================= PHÁT ÂM =======================
+   1) Ưu tiên file MP3 tạo sẵn (audio/<id>/map.js) → chạy trên mọi trình duyệt.
+   2) Nếu thiếu file, dùng giọng đọc của trình duyệt (Web Speech API). */
+const AUDIO = window.AUDIO_MAP || {};
+const player = new Audio();
+let zhVoice = null, current = null;
+const hasTTS = "speechSynthesis" in window;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang) && /Tingting|婷婷/i.test(v.name))
+         || vs.find(v => /zh[-_]CN/i.test(v.lang))
+         || vs.find(v => /^zh/i.test(v.lang) && !/HK|yue/i.test(v.lang))
+         || null;
+}
+if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if (!Object.keys(AUDIO).length) {
+  const w = document.getElementById("warn");
+  w.textContent = "Chưa có file âm thanh cho trang này (chạy: python3 tools/build_audio.py <trang>.html). Đang dùng giọng đọc của trình duyệt.";
+  w.style.display = "block";
+}
+function stopAll() {
+  player.pause();
+  if (hasTTS) speechSynthesis.cancel();
+  document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
+}
+function speak(text, el) {
+  const same = current === el;
+  stopAll();
+  current = null;
+  if (same) return;                                   // bấm lần 2 = dừng
+  const btn = el && el.classList.contains("say") ? el : null;
+  const done = () => { if (btn) btn.classList.remove("playing"); if (current === el) current = null; };
+  const rate = parseFloat(document.getElementById("rate").value);
+  current = el;
+  if (btn) btn.classList.add("playing");
+
+  if (AUDIO[text]) {
+    player.src = AUDIO[text];
+    player.playbackRate = rate;
+    player.onended = done;
+    player.onerror = () => { done(); ttsSpeak(text, rate, done); };
+    player.play().catch(err => { if (err.name !== "AbortError") { done(); ttsSpeak(text, rate, done); } });
+  } else {
+    ttsSpeak(text, rate, done);
+  }
+}
+function ttsSpeak(text, rate, done) {
+  if (!hasTTS) return done();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN";
+  if (zhVoice) u.voice = zhVoice;
+  u.rate = rate;
+  u.onend = u.onerror = done;
+  window._u = u;                                      // giữ tham chiếu, tránh lỗi Chrome
+  speechSynthesis.speak(u);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-say]");
+  if (t) { speak(t.dataset.say, t); return; }
+  const h = e.target.closest(".hint-btn");
+  if (h) {
+    const box = h.nextElementSibling;
+    box.classList.toggle("open");
+    h.textContent = box.classList.contains("open") ? "Ẩn gợi ý" : "Xem gợi ý trả lời";
+  }
+});
+
+/* ======================= BẬT/TẮT PINYIN & NGHĨA ======================= */
+function bindToggle(id, cls) {
+  const b = document.getElementById(id);
+  const key = "hsk4-" + cls;
+  const apply = on => { b.setAttribute("aria-pressed", on); document.body.classList.toggle(cls, !on); };
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  apply(store.get(key) !== "0");
+  b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; apply(on); store.set(key, on ? "1" : "0"); };
+}
+bindToggle("tPy", "hide-py");
+bindToggle("tVi", "hide-vi");
+
+/* ======================= ĐÁNH DẤU ĐÃ THUỘC + QUAY LẠI (dùng chung dữ liệu với index.html) ======================= */
+(function () {
+  const KEY = "hsk4-learned", SKEY = "hsk4-srs", OFFSET0 = 1, b = document.getElementById("tLearn");
+  const ss = { get(k){ try { return sessionStorage.getItem(k); } catch { return null; } } };
+  /* Trang chủ ghi lại tab nguồn (học tập / từ vựng) khi mở bài này */
+  const from = ss.get("hsk4-from") === "learn" ? "learn" : "vocab";
+  const target = "../index.html" + (from === "learn" ? "#hoc" : "#tu-vung");
+  const back = document.getElementById("backLink");
+  back.href = target;
+  if (from === "learn") { back.textContent = "← Học tập"; back.title = "Về màn Học tập"; }
+  const openedFromIndex = (ss.get("hsk4-from-page") || "") === decodeURIComponent(location.pathname.split("/").pop());
+  function goBack() {
+    if (openedFromIndex && history.length > 1) history.back();   // giữ nguyên vị trí cuộn / phiên học
+    else location.href = target;
+  }
+  back.onclick = e => { e.preventDefault(); goBack(); };
+
+  const pad = n => String(n).padStart(2, "0");
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => ymd(new Date());
+  const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d + n)); };
+  const readJSON = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const learned = () => new Set(readJSON(KEY, []));
+  const paint = on => { b.setAttribute("aria-pressed", on); b.textContent = on ? "✓ Đã thuộc" : "Đánh dấu đã thuộc"; };
+  paint(learned().has(WORD.id));
+  window.addEventListener("pageshow", () => paint(learned().has(WORD.id)));
+
+  b.onclick = () => {
+    const s = learned(), srs = readJSON(SKEY, { cards: {}, log: {} }), t = today(), id = WORD.id;
+    srs.cards = srs.cards || {}; srs.log = srs.log || {}; srs.del = srs.del || {};
+    const on = !s.has(id);
+    if (on) {
+      s.add(id);
+      if (!srs.cards[id]) {                              // tính là từ mới hôm nay + vào lịch ôn 1·3·7·14
+        srs.cards[id] = { stage: 0, start: t, due: addDays(t, OFFSET0), lapses: 0, u: Date.now() };
+        delete srs.del[id];
+        const L = srs.log[t] || (srs.log[t] = { new: [], ok: 0, fail: 0 });
+        L.new.push(id);
+      }
+    } else {
+      s.delete(id);
+      delete srs.cards[id];
+      srs.del[id] = Date.now();                          // để thiết bị khác biết từ này đã bỏ đánh dấu
+      if (srs.log[t]) srs.log[t].new = srs.log[t].new.filter(x => x !== id);
+    }
+    write(KEY, [...s].sort((x, y) => x - y));
+    write(SKEY, srs);
+    paint(on);
+    if (on) setTimeout(goBack, 350);                     // đã thuộc → quay về trang trước
+  };
+})();
+</script>
+</body>
+</html>

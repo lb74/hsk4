@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSK4 · 1587 · 轻</title>
+<style>
+  :root{
+    --red:#d62828; --red-soft:#e76f6f; --green:#1f8a4c; --ink:#1b1b1b; --muted:#6b6b6b;
+    --paper:#fbfcf7; --grid:#dfe9f3; --grid-strong:#c9d9ea; --blue:#2f5d9e; --card:#ffffffd9;
+    --zh:"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC",serif;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--ui); color:var(--ink); line-height:1.5;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid-strong) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px),
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+  }
+  .page{max-width:1080px;margin:0 auto;padding:20px 28px 60px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-bottom:2px solid var(--blue);padding-bottom:8px;margin-bottom:22px;flex-wrap:wrap}
+  .badge{font-weight:700;color:#fff;background:var(--red);padding:4px 10px;border-radius:6px;font-size:14px;letter-spacing:.5px}
+  .tabs{display:flex;gap:6px}
+  .tabs a{font-family:var(--zh);font-size:22px;color:var(--blue);text-decoration:none;font-weight:700;
+    border:2px solid var(--blue);border-bottom:none;border-radius:14px 14px 0 0;padding:2px 14px;background:#eef3fb}
+  .tabs a:hover{background:#dce7f7}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .toggle{border:1px solid #b9c7da;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+  .toggle[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .controls label{color:var(--muted)}
+  .toggle.learn[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+  .controls select{font:inherit;border:1px solid #b9c7da;border-radius:6px;padding:3px 6px;background:#fff}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:32px;align-items:start}
+  .chars{display:flex;cursor:pointer;width:max-content}
+  .mi{position:relative;width:150px;height:150px;border:3px solid var(--red);margin-left:-3px;background:#fff8}
+  .mi:first-child{margin-left:0}
+  .mi svg{position:absolute;inset:0;width:100%;height:100%}
+  .mi span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--zh);font-size:118px;line-height:1;color:#111}
+  .chars:hover .mi span{color:var(--red)}
+  .reading{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+  .reading .py{font-size:44px;font-weight:500;letter-spacing:.5px}
+  .reading .dash{font-size:40px;color:var(--muted)}
+  .reading .vi{font-size:40px;font-weight:500}
+  .meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid #cdd6e3;background:#fff}
+  .chip.hv{border-color:#e7b4b4;color:var(--red);font-weight:700;letter-spacing:1px}
+
+  .grammar-box{font-size:17px}
+  .grammar-box .lead{color:var(--red-soft);font-weight:600;margin:0 0 10px}
+  .rule{margin:0 0 12px}
+  .rule .name{font-weight:700}
+  .rule.g{color:var(--green)} .rule.r{color:var(--red)}
+  .formula{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px}
+  .formula b{font-family:var(--zh);font-size:20px;font-weight:700}
+  .formula i{font-style:normal;border:1px dashed currentColor;border-radius:6px;padding:0 6px;font-size:14px}
+  .colloc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .colloc button{font:inherit;cursor:pointer;background:#fff;border:1px solid #d9dfe8;border-radius:10px;padding:4px 10px;text-align:left}
+  .colloc button:hover{border-color:var(--red)}
+  .colloc .z{font-family:var(--zh);font-size:20px;display:block;line-height:1.2}
+  .colloc .p{font-size:12px;color:var(--muted)}
+  .colloc .v{font-size:12px;color:var(--blue)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:38px}
+  h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:20px;color:var(--blue)}
+  h2 .zh{font-family:var(--zh);font-size:30px;color:var(--red)}
+  h2 small{font-weight:400;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:16px 18px;backdrop-filter:blur(1px)}
+
+  /* sentence line */
+  .s{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+  .say{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--red);background:#fff;color:var(--red);
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+  .say:hover{background:#fff0f0}
+  .say.playing{background:var(--red);color:#fff;animation:pulse 1s infinite}
+  .say svg{width:17px;height:17px}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px #d6282822}}
+  .zh-line{font-family:var(--zh);font-size:25px;line-height:1.45}
+  .zh-line em{font-style:normal;color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
+  .py-line{font-size:15px;color:#4a5a70;margin-top:1px}
+  .vi-line{font-size:15px;color:var(--green);margin-top:2px}
+  body.hide-py .py-line{display:none}
+  body.hide-vi .vi-line{display:none}
+
+  /* grammar detail */
+  .gram-list{display:grid;gap:14px}
+  .gram-item h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
+  .gram-item h3 .n{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 7px;margin-right:6px;font-size:14px}
+  .gram-item .formula{color:var(--green);margin-bottom:6px}
+  .gram-item .note{font-size:14px;color:var(--muted);margin:0 0 6px}
+  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  .compare div{background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:10px}
+  .compare .w{font-family:var(--zh);font-size:24px;color:var(--red)}
+  .compare p{margin:4px 0 0;font-size:14px}
+  .wrong{color:#a11;text-decoration:line-through;text-decoration-thickness:2px}
+  .right{color:var(--green)}
+  .err .s{margin-top:6px}
+
+  /* Q&A */
+  .qa{display:grid;gap:12px}
+  .qa-item{background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:12px 16px}
+  .qa-item .tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:4px}
+  .qa-item .q .tag{background:#e8eefa;color:var(--blue)}
+  .qa-item .a .tag{background:#e7f5ec;color:var(--green)}
+  .qa-item .a{margin-top:8px;padding-top:8px;border-top:1px dashed #d5dbe4}
+
+  /* long questions */
+  ol.long{list-style:none;counter-reset:q;padding:0;margin:0;display:grid;gap:14px}
+  ol.long > li{counter-increment:q;background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:14px 16px 12px 58px;position:relative}
+  ol.long > li::before{content:counter(q) ".";position:absolute;left:18px;top:14px;font-size:24px;font-weight:700;color:var(--ink)}
+  .hint-btn{margin-top:10px;font:inherit;font-size:14px;cursor:pointer;background:none;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:3px 12px}
+  .hint-btn:hover{background:#e7f5ec}
+  .hint{display:none;margin-top:10px;padding:10px 12px;background:#f3faf5;border-left:3px solid var(--green);border-radius:6px}
+  .hint.open{display:block}
+  .hint .lbl{font-size:12px;color:var(--green);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+
+  .foot{margin-top:40px;display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+  .foot a{color:var(--blue);text-decoration:none}
+  .warn{display:none;background:#fff4e5;border:1px solid #f0c27a;color:#8a5300;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr}
+    .mi{width:120px;height:120px}.mi span{font-size:94px}
+    .reading .py,.reading .vi{font-size:32px}
+    .compare{grid-template-columns:1fr}
+    .tabs{display:none}
+  }
+  @media print{
+    .controls,.say,.hint-btn,.foot{display:none}
+    .hint{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div style="display:flex;gap:10px;align-items:center">
+      <a href="../index.html#tu-vung" class="badge" id="backLink" style="text-decoration:none" title="Về danh sách từ">← Danh sách</a>
+      <span class="badge" id="badge"></span>
+      <nav class="tabs">
+        <a href="#yufa">语法</a><a href="#wenda">问答</a><a href="#taolun">讨论</a>
+      </nav>
+    </div>
+    <div class="controls">
+      <button class="toggle learn" id="tLearn" aria-pressed="false">Đánh dấu đã thuộc</button>
+      <button class="toggle" id="tPy" aria-pressed="true">Pinyin</button>
+      <button class="toggle" id="tVi" aria-pressed="true">Tiếng Việt</button>
+      <label for="rate">Tốc độ</label>
+      <select id="rate">
+        <option value="0.6">Chậm</option>
+        <option value="0.85" selected>Vừa</option>
+        <option value="1">Thường</option>
+      </select>
+    </div>
+  </div>
+  <div class="warn" id="warn">Trình duyệt này chưa có giọng đọc tiếng Trung (zh-CN). Trên macOS: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → tải giọng Chinese (Mandarin, China), ví dụ “Tingting”.</div>
+
+  <div id="app"></div>
+</div>
+
+<!-- File âm thanh tạo sẵn bởi tools/build_audio.py -->
+<script src="audio/1587/map.js"></script>
+<script>
+/* ======================= DỮ LIỆU TỪ VỰNG ======================= */
+const WORD = {
+  id: 1587,
+  hanzi: "轻",
+  pinyin: "qīng",
+  hanviet: "KHINH",
+  pos: "Tính từ · 形",
+  meaning: "Nhẹ; nhẹ nhàng, khẽ; ít (tuổi)",
+  english: "light (in weight); gentle, soft; slight; young",
+  lead: "Tính từ, nghĩa gốc là “nhẹ” (về trọng lượng), mở rộng thành “khẽ, nhẹ nhàng” (động tác, âm thanh) và “nhẹ, không nặng” (bệnh, vết thương). Còn xuất hiện trong 年轻 / 年纪轻 (trẻ tuổi). Trái nghĩa với 重.",
+  rules: [
+    {
+      cls: "g",
+      name: "Nhẹ về trọng lượng / mức độ:",
+      formula: ["[Chủ ngữ]", "+", "很 / 比…", "+", "轻"],
+      note: "行李很轻、比那个轻、伤很轻、轻一点儿",
+    },
+    {
+      cls: "r",
+      name: "Khẽ, nhẹ nhàng:",
+      formula: ["轻轻地", "+", "[Động từ]"],
+      note: "轻轻地走、轻轻地说、轻轻地关门。Nói về tuổi thì thường dùng 年轻 hoặc 年纪轻, không nói “他很轻”.",
+    },
+  ],
+  collocations: [
+    { zh: "很轻", py: "hěn qīng", vi: "rất nhẹ" },
+    { zh: "轻轻地", py: "qīngqīng de", vi: "một cách nhẹ nhàng, khẽ khàng" },
+    { zh: "年轻", py: "niánqīng", vi: "trẻ tuổi" },
+    { zh: "年纪轻", py: "niánjì qīng", vi: "tuổi còn trẻ" },
+    { zh: "轻声", py: "qīngshēng", vi: "giọng nhỏ, khe khẽ" },
+    { zh: "轻伤", py: "qīngshāng", vi: "vết thương nhẹ" },
+  ],
+  grammar: [
+    {
+      title: "Chủ ngữ + 很轻 (nhẹ về trọng lượng)",
+      formula: ["[Chủ ngữ]", "+", "很 / 太 / 不", "+", "轻"],
+      note: "Nói đồ vật nặng hay nhẹ. Là tính từ nên đứng sau 很、太、不 mà không cần thêm 是.",
+      ex: [
+        {
+          zh: "这个箱子很<em>轻</em>，我一个人就能拿。",
+          py: "Zhè ge xiāngzi hěn qīng, wǒ yí gè rén jiù néng ná.",
+          vi: "Cái vali này rất nhẹ, một mình tôi cũng xách được.",
+        },
+        {
+          zh: "这台电脑太<em>轻</em>了，带着很方便。",
+          py: "Zhè tái diànnǎo tài qīng le, dàizhe hěn fāngbiàn.",
+          vi: "Chiếc máy tính này nhẹ quá, mang theo rất tiện.",
+        },
+      ],
+    },
+    {
+      title: "A + 比 + B + 轻 / 轻 + 一点儿",
+      formula: ["A", "+", "比", "+", "B", "+", "轻"],
+      note: "So sánh nhẹ hơn; 轻一点儿 còn dùng để nhắc ai làm gì nhẹ tay, khẽ hơn.",
+      ex: [
+        { zh: "我的包比你的<em>轻</em>多了。", py: "Wǒ de bāo bǐ nǐ de qīng duō le.", vi: "Túi của tôi nhẹ hơn của bạn nhiều." },
+        {
+          zh: "请<em>轻</em>一点儿，孩子刚睡着。",
+          py: "Qǐng qīng yìdiǎnr, háizi gāng shuìzháo.",
+          vi: "Làm ơn nhẹ tay một chút, đứa bé vừa mới ngủ.",
+        },
+      ],
+    },
+    {
+      title: "轻轻地 + Động từ (khẽ, nhẹ nhàng)",
+      formula: ["轻轻地", "+", "[Động từ]"],
+      note: "Miêu tả động tác hoặc âm thanh nhỏ, nhẹ. Cũng có thể nói 轻轻 + động từ.",
+      ex: [
+        {
+          zh: "她<em>轻轻</em>地关上门，怕吵醒妈妈。",
+          py: "Tā qīngqīng de guānshàng mén, pà chǎoxǐng māma.",
+          vi: "Cô ấy khẽ đóng cửa lại, sợ làm mẹ thức giấc.",
+        },
+        {
+          zh: "他在我耳边<em>轻轻</em>地说了一句话。",
+          py: "Tā zài wǒ ěr biān qīngqīng de shuōle yí jù huà.",
+          vi: "Anh ấy nói nhỏ vào tai tôi một câu.",
+        },
+      ],
+    },
+    {
+      title: "年纪轻 / 年纪轻轻 (tuổi còn trẻ)",
+      formula: ["[Chủ ngữ]", "+", "年纪轻 / 年纪轻轻", "+", "就", "+", "[Động từ]"],
+      note: "Nhấn mạnh người còn trẻ mà đã làm được việc gì. Muốn nói “trẻ” đơn thuần, dùng 年轻.",
+      ex: [
+        {
+          zh: "他年纪<em>轻</em><em>轻</em>就当上了经理。",
+          py: "Tā niánjì qīngqīng jiù dāngshàngle jīnglǐ.",
+          vi: "Anh ấy tuổi còn trẻ mà đã làm tới giám đốc.",
+        },
+        {
+          zh: "你年纪还<em>轻</em>，应该多学一点儿东西。",
+          py: "Nǐ niánjì hái qīng, yīnggāi duō xué yìdiǎnr dōngxi.",
+          vi: "Bạn còn trẻ, nên học thêm nhiều thứ.",
+        },
+      ],
+    },
+    {
+      title: "病 / 伤 + 得 + 很轻 (nhẹ, không nghiêm trọng)",
+      formula: ["[Bệnh / Vết thương]", "+", "很轻 / 不轻"],
+      note: "Nói bệnh hoặc vết thương nhẹ; phủ định 不轻 nghĩa là khá nặng.",
+      ex: [
+        {
+          zh: "他伤得不<em>轻</em>，要在医院住一个星期。",
+          py: "Tā shāng de bù qīng, yào zài yīyuàn zhù yí gè xīngqī.",
+          vi: "Anh ấy bị thương không nhẹ, phải nằm viện một tuần.",
+        },
+        {
+          zh: "幸好摔得很<em>轻</em>，只是腿有点儿疼。",
+          py: "Xìnghǎo shuāi de hěn qīng, zhǐshì tuǐ yǒudiǎnr téng.",
+          vi: "May mà ngã nhẹ, chỉ hơi đau chân thôi.",
+        },
+      ],
+    },
+  ],
+  compare: [
+    {
+      w: "轻",
+      py: "qīng",
+      text: "Nhẹ về trọng lượng hay mức độ, hoặc khẽ khàng; trái nghĩa là 重. Không dùng một mình để nói “trẻ”.",
+    },
+    {
+      w: "轻松",
+      py: "qīngsōng",
+      text: "Thoải mái, nhẹ nhõm về tinh thần, công việc, không khí: 工作很轻松 ✓; không dùng cho trọng lượng đồ vật.",
+    },
+    {
+      w: "年轻",
+      py: "niánqīng",
+      text: "Trẻ tuổi, nói về người: 他很年轻. Chỉ nói 他很轻 là sai nghĩa (thành “anh ấy rất nhẹ cân”).",
+    },
+  ],
+  errors: [
+    {
+      wrong: "他很轻，才二十岁。",
+      right: "他很年轻，才二十岁。",
+      py: "Tā hěn niánqīng, cái èrshí suì.",
+      vi: "Anh ấy rất trẻ, mới hai mươi tuổi. (Nói tuổi trẻ phải dùng 年轻; 轻 một mình chỉ trọng lượng)",
+    },
+    {
+      wrong: "这份工作很轻。",
+      right: "这份工作很轻松。",
+      py: "Zhè fèn gōngzuò hěn qīngsōng.",
+      vi: "Công việc này rất nhẹ nhàng. (Công việc “nhẹ nhàng, thoải mái” dùng 轻松, không dùng 轻)",
+    },
+  ],
+  qa: [
+    {
+      q: { zh: "你的行李重不重？", py: "Nǐ de xíngli zhòng bu zhòng?", vi: "Hành lý của bạn có nặng không?" },
+      a: {
+        zh: "不重，很<em>轻</em>，我只带了几件衣服。",
+        py: "Bú zhòng, hěn qīng, wǒ zhǐ dàile jǐ jiàn yīfu.",
+        vi: "Không nặng, rất nhẹ, tôi chỉ mang theo vài bộ quần áo.",
+      },
+    },
+    {
+      q: {
+        zh: "宝宝睡着了，我们说话要注意什么？",
+        py: "Bǎobao shuìzháo le, wǒmen shuōhuà yào zhùyì shénme?",
+        vi: "Em bé ngủ rồi, chúng ta nói chuyện cần chú ý gì?",
+      },
+      a: {
+        zh: "声音要<em>轻</em>一点儿，走路也要<em>轻</em><em>轻</em>的。",
+        py: "Shēngyīn yào qīng yìdiǎnr, zǒulù yě yào qīngqīng de.",
+        vi: "Giọng nói phải nhỏ một chút, đi lại cũng phải nhẹ nhàng.",
+      },
+    },
+    {
+      q: { zh: "你的新手机怎么样？", py: "Nǐ de xīn shǒujī zěnmeyàng?", vi: "Điện thoại mới của bạn thế nào?" },
+      a: {
+        zh: "很好用，而且比以前那个<em>轻</em>很多。",
+        py: "Hěn hǎoyòng, érqiě bǐ yǐqián nà ge qīng hěn duō.",
+        vi: "Dùng rất tốt, mà còn nhẹ hơn cái trước nhiều.",
+      },
+    },
+    {
+      q: {
+        zh: "听说你同事已经是部门经理了？",
+        py: "Tīngshuō nǐ tóngshì yǐjīng shì bùmén jīnglǐ le?",
+        vi: "Nghe nói đồng nghiệp của bạn đã là trưởng phòng rồi à?",
+      },
+      a: {
+        zh: "是啊，他年纪<em>轻</em><em>轻</em>就这么能干，真让人佩服。",
+        py: "Shì a, tā niánjì qīngqīng jiù zhème nénggàn, zhēn ràng rén pèifú.",
+        vi: "Ừ, anh ấy tuổi còn trẻ mà đã giỏi như vậy, thật đáng nể.",
+      },
+    },
+    {
+      q: {
+        zh: "你朋友踢球受伤了，严重吗？",
+        py: "Nǐ péngyou tī qiú shòushāng le, yánzhòng ma?",
+        vi: "Bạn của bạn đá bóng bị thương, có nghiêm trọng không?",
+      },
+      a: {
+        zh: "还好，伤得不太重，医生说很<em>轻</em>，休息几天就行。",
+        py: "Hái hǎo, shāng de bú tài zhòng, yīshēng shuō hěn qīng, xiūxi jǐ tiān jiù xíng.",
+        vi: "Cũng may, bị thương không nặng, bác sĩ nói rất nhẹ, nghỉ vài ngày là được.",
+      },
+    },
+  ],
+  discuss: [
+    {
+      q: {
+        zh: "出门旅行的时候，你喜欢带很多东西，还是只带一点儿？",
+        py: "Chūmén lǚxíng de shíhou, nǐ xǐhuan dài hěn duō dōngxi, háishi zhǐ dài yìdiǎnr?",
+        vi: "Khi đi du lịch, bạn thích mang thật nhiều đồ hay chỉ mang một ít?",
+      },
+      a: {
+        zh: "我喜欢带得少。行李<em>轻</em>一点儿，走路、坐车都方便，也不容易丢东西。",
+        py: "Wǒ xǐhuan dài de shǎo. Xíngli qīng yìdiǎnr, zǒulù, zuò chē dōu fāngbiàn, yě bù róngyì diū dōngxi.",
+        vi: "Tôi thích mang ít. Hành lý nhẹ một chút thì đi bộ, đi xe đều tiện, cũng khó bị mất đồ.",
+      },
+    },
+    {
+      q: {
+        zh: "有人说年轻人应该先工作几年再考虑结婚。你怎么看？",
+        py: "Yǒu rén shuō niánqīng rén yīnggāi xiān gōngzuò jǐ nián zài kǎolǜ jiéhūn. Nǐ zěnme kàn?",
+        vi: "Có người nói người trẻ nên đi làm vài năm rồi mới tính chuyện kết hôn. Bạn nghĩ sao?",
+      },
+      a: {
+        zh: "我觉得这样比较好。年纪<em>轻</em>的时候应该先让自己有能力，有了稳定的工作，以后的生活压力也会小一点。",
+        py: "Wǒ juéde zhèyàng bǐjiào hǎo. Niánjì qīng de shíhou yīnggāi xiān ràng zìjǐ yǒu nénglì, yǒule wěndìng de gōngzuò, yǐhòu de shēnghuó yālì yě huì xiǎo yìdiǎn.",
+        vi: "Tôi thấy như vậy tốt hơn. Khi còn trẻ nên để bản thân có năng lực trước, có công việc ổn định thì áp lực cuộc sống sau này cũng nhỏ hơn.",
+      },
+    },
+    {
+      q: {
+        zh: "现在的笔记本电脑越来越薄，你觉得这对用户来说有什么好处？",
+        py: "Xiànzài de bǐjìběn diànnǎo yuè lái yuè báo, nǐ juéde zhè duì yònghù lái shuō yǒu shénme hǎochù?",
+        vi: "Máy tính xách tay bây giờ ngày càng mỏng, bạn thấy điều này có lợi gì cho người dùng?",
+      },
+      a: {
+        zh: "最大的好处是<em>轻</em>，上班、上课带着都不累。不过太薄的电脑有时候散热不太好，买的时候要注意。",
+        py: "Zuì dà de hǎochù shì qīng, shàngbān, shàngkè dàizhe dōu bú lèi. Búguò tài báo de diànnǎo yǒu shíhou sànrè bú tài hǎo, mǎi de shíhou yào zhùyì.",
+        vi: "Lợi ích lớn nhất là nhẹ, đi làm đi học mang theo đều không mệt. Có điều máy quá mỏng đôi khi tản nhiệt không tốt lắm, lúc mua cần chú ý.",
+      },
+    },
+    {
+      q: {
+        zh: "在公共场所，比如图书馆和地铁里，你觉得大家应该怎样说话？",
+        py: "Zài gōnggòng chǎngsuǒ, bǐrú túshūguǎn hé dìtiě li, nǐ juéde dàjiā yīnggāi zěnyàng shuōhuà?",
+        vi: "Ở nơi công cộng như thư viện và tàu điện ngầm, bạn thấy mọi người nên nói chuyện thế nào?",
+      },
+      a: {
+        zh: "应该<em>轻</em>声说话，打电话也要尽量小声。每个人都为别人想一想，公共场所就会更舒服。",
+        py: "Yīnggāi qīngshēng shuōhuà, dǎ diànhuà yě yào jǐnliàng xiǎoshēng. Měi gè rén dōu wèi biéren xiǎng yi xiǎng, gōnggòng chǎngsuǒ jiù huì gèng shūfu.",
+        vi: "Nên nói khẽ, gọi điện cũng cố gắng nhỏ tiếng. Mỗi người đều nghĩ cho người khác thì nơi công cộng sẽ dễ chịu hơn.",
+      },
+    },
+    {
+      q: {
+        zh: "运动的时候，你怎样避免受伤？",
+        py: "Yùndòng de shíhou, nǐ zěnyàng bìmiǎn shòushāng?",
+        vi: "Khi tập thể thao, bạn làm thế nào để tránh bị thương?",
+      },
+      a: {
+        zh: "开始以前我会先做准备活动，动作也不会太快。如果只是<em>轻</em>伤，休息几天就好；要是伤得不<em>轻</em>，就一定要去医院。",
+        py: "Kāishǐ yǐqián wǒ huì xiān zuò zhǔnbèi huódòng, dòngzuò yě bú huì tài kuài. Rúguǒ zhǐshì qīngshāng, xiūxi jǐ tiān jiù hǎo; yàoshi shāng de bù qīng, jiù yídìng yào qù yīyuàn.",
+        vi: "Trước khi bắt đầu tôi sẽ khởi động, động tác cũng không quá nhanh. Nếu chỉ là vết thương nhẹ thì nghỉ vài ngày là khỏi; còn nếu bị thương không nhẹ thì nhất định phải đi bệnh viện.",
+      },
+    },
+  ],
+  prev: "1586-qingnian.html",
+  next: "1588-qingsong.html",
+};
+
+/* ======================= GIAO DIỆN ======================= */
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
+const MI = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#d62828" stroke-width=".7" stroke-dasharray="3 2" opacity=".75"><line x1="0" y1="50" x2="100" y2="50"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g></svg>';
+const plain = s => s.replace(/<[^>]+>/g, "");
+const esc = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+const sayBtn = zh => `<button class="say" data-say="${esc(plain(zh))}" title="Phát âm" aria-label="Phát âm">${ICON}</button>`;
+const sent = (o, tag = "") => `
+  <div class="s">${sayBtn(o.zh)}
+    <div><div class="zh-line">${tag}${o.zh}</div>
+      <div class="py-line">${o.py}</div>
+      <div class="vi-line">${o.vi}</div></div>
+  </div>`;
+const formula = parts => `<span class="formula">${parts.map(p => /[一-鿿]/.test(p) && !p.includes("[") ? `<b>${p}</b>` : (p === "+" || p === "|" ? `<span>${p}</span>` : `<i>${p}</i>`)).join("")}</span>`;
+
+function render(w) {
+  document.title = `HSK4 · ${w.id} · ${w.hanzi}`;
+  document.getElementById("badge").textContent = `HSK 4 · #${w.id}`;
+  const html = `
+  <div class="hero">
+    <div>
+      <div class="chars" data-say="${w.hanzi}" title="Bấm để nghe">
+        ${[...w.hanzi].map(c => `<div class="mi">${MI}<span>${c}</span></div>`).join("")}
+      </div>
+      <div class="reading">
+        ${sayBtn(w.hanzi)}
+        <span class="py">${w.pinyin}</span><span class="dash">–</span><span class="vi">${w.meaning}</span>
+      </div>
+      <div class="meta">
+        <span class="chip hv">${w.hanviet}</span>
+        <span class="chip">${w.pos}</span>
+        <span class="chip">EN: ${w.english}</span>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <p class="lead">${w.lead}</p>
+      ${w.rules.map(r => `<div class="rule ${r.cls}"><span class="name">${r.name}</span> ${formula(r.formula)}<div>${r.note}</div></div>`).join("")}
+      <div style="font-weight:700;margin-top:6px">Từ đi kèm thường gặp:</div>
+      <div class="colloc">
+        ${w.collocations.map(c => `<button data-say="${c.zh}"><span class="z">${c.zh}</span><span class="p">${c.py}</span> <span class="v">${c.vi}</span></button>`).join("")}
+      </div>
+    </div>
+  </div>
+
+  <section id="yufa">
+    <h2><span class="zh">语法</span> Cấu trúc ngữ pháp &amp; cách dùng</h2>
+    <div class="card gram-list">
+      ${w.grammar.map((g, i) => `
+        <div class="gram-item">
+          <h3><span class="n">${i + 1}</span>${g.title}</h3>
+          ${formula(g.formula)}
+          <p class="note">${g.note}</p>
+          ${g.ex.map(e => sent(e)).join("")}
+        </div>`).join("")}
+    </div>
+
+    <h2 style="margin-top:22px"><span class="zh">辨析</span> Phân biệt từ gần nghĩa</h2>
+    <div class="compare">
+      ${w.compare.map(c => `<div><span class="w">${c.w}</span> <span class="py-line" style="display:inline">${c.py}</span><p>${c.text}</p></div>`).join("")}
+    </div>
+
+    <h2 style="margin-top:22px"><span class="zh">易错</span> Lỗi thường gặp</h2>
+    <div class="card err">
+      ${w.errors.map(e => `
+        <div style="margin-bottom:10px">
+          <div class="zh-line"><span class="wrong">✗ ${e.wrong}</span></div>
+          ${sent({ zh: e.right, py: e.py, vi: e.vi }, '<span class="right">✓ </span>')}
+        </div>`).join("")}
+    </div>
+  </section>
+
+  <section id="wenda">
+    <h2><span class="zh">问答</span> 5 câu hỏi – trả lời <small>luyện cách dùng từ</small></h2>
+    <div class="qa">
+      ${w.qa.map((x, i) => `
+        <div class="qa-item">
+          <div class="q">${sent(x.q, `<span class="tag">问 ${i + 1}</span>`)}</div>
+          <div class="a">${sent(x.a, '<span class="tag">答</span>')}</div>
+        </div>`).join("")}
+    </div>
+  </section>
+
+  <section id="taolun">
+    <h2><span class="zh">讨论</span> 5 câu hỏi về đời sống thực tế <small>tự trả lời trước, rồi xem gợi ý</small></h2>
+    <ol class="long">
+      ${w.discuss.map(x => `
+        <li>
+          ${sent(x.q)}
+          <button class="hint-btn">Xem gợi ý trả lời</button>
+          <div class="hint"><div class="lbl">Gợi ý trả lời</div>${sent(x.a)}</div>
+        </li>`).join("")}
+    </ol>
+  </section>
+
+  <div class="foot">
+    <span>${w.prev ? `<a href="${w.prev}">← Từ trước</a>` : ""}</span>
+    <span>${w.next ? `<a href="${w.next}">Từ tiếp theo →</a>` : ""}</span>
+  </div>`;
+  document.getElementById("app").innerHTML = html;
+}
+render(WORD);
+
+/* ======================= PHÁT ÂM =======================
+   1) Ưu tiên file MP3 tạo sẵn (audio/<id>/map.js) → chạy trên mọi trình duyệt.
+   2) Nếu thiếu file, dùng giọng đọc của trình duyệt (Web Speech API). */
+const AUDIO = window.AUDIO_MAP || {};
+const player = new Audio();
+let zhVoice = null, current = null;
+const hasTTS = "speechSynthesis" in window;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang) && /Tingting|婷婷/i.test(v.name))
+         || vs.find(v => /zh[-_]CN/i.test(v.lang))
+         || vs.find(v => /^zh/i.test(v.lang) && !/HK|yue/i.test(v.lang))
+         || null;
+}
+if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if (!Object.keys(AUDIO).length) {
+  const w = document.getElementById("warn");
+  w.textContent = "Chưa có file âm thanh cho trang này (chạy: python3 tools/build_audio.py <trang>.html). Đang dùng giọng đọc của trình duyệt.";
+  w.style.display = "block";
+}
+function stopAll() {
+  player.pause();
+  if (hasTTS) speechSynthesis.cancel();
+  document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
+}
+function speak(text, el) {
+  const same = current === el;
+  stopAll();
+  current = null;
+  if (same) return;                                   // bấm lần 2 = dừng
+  const btn = el && el.classList.contains("say") ? el : null;
+  const done = () => { if (btn) btn.classList.remove("playing"); if (current === el) current = null; };
+  const rate = parseFloat(document.getElementById("rate").value);
+  current = el;
+  if (btn) btn.classList.add("playing");
+
+  if (AUDIO[text]) {
+    player.src = AUDIO[text];
+    player.playbackRate = rate;
+    player.onended = done;
+    player.onerror = () => { done(); ttsSpeak(text, rate, done); };
+    player.play().catch(err => { if (err.name !== "AbortError") { done(); ttsSpeak(text, rate, done); } });
+  } else {
+    ttsSpeak(text, rate, done);
+  }
+}
+function ttsSpeak(text, rate, done) {
+  if (!hasTTS) return done();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN";
+  if (zhVoice) u.voice = zhVoice;
+  u.rate = rate;
+  u.onend = u.onerror = done;
+  window._u = u;                                      // giữ tham chiếu, tránh lỗi Chrome
+  speechSynthesis.speak(u);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-say]");
+  if (t) { speak(t.dataset.say, t); return; }
+  const h = e.target.closest(".hint-btn");
+  if (h) {
+    const box = h.nextElementSibling;
+    box.classList.toggle("open");
+    h.textContent = box.classList.contains("open") ? "Ẩn gợi ý" : "Xem gợi ý trả lời";
+  }
+});
+
+/* ======================= BẬT/TẮT PINYIN & NGHĨA ======================= */
+function bindToggle(id, cls) {
+  const b = document.getElementById(id);
+  const key = "hsk4-" + cls;
+  const apply = on => { b.setAttribute("aria-pressed", on); document.body.classList.toggle(cls, !on); };
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  apply(store.get(key) !== "0");
+  b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; apply(on); store.set(key, on ? "1" : "0"); };
+}
+bindToggle("tPy", "hide-py");
+bindToggle("tVi", "hide-vi");
+
+/* ======================= ĐÁNH DẤU ĐÃ THUỘC + QUAY LẠI (dùng chung dữ liệu với index.html) ======================= */
+(function () {
+  const KEY = "hsk4-learned", SKEY = "hsk4-srs", OFFSET0 = 1, b = document.getElementById("tLearn");
+  const ss = { get(k){ try { return sessionStorage.getItem(k); } catch { return null; } } };
+  /* Trang chủ ghi lại tab nguồn (học tập / từ vựng) khi mở bài này */
+  const from = ss.get("hsk4-from") === "learn" ? "learn" : "vocab";
+  const target = "../index.html" + (from === "learn" ? "#hoc" : "#tu-vung");
+  const back = document.getElementById("backLink");
+  back.href = target;
+  if (from === "learn") { back.textContent = "← Học tập"; back.title = "Về màn Học tập"; }
+  const openedFromIndex = (ss.get("hsk4-from-page") || "") === decodeURIComponent(location.pathname.split("/").pop());
+  function goBack() {
+    if (openedFromIndex && history.length > 1) history.back();   // giữ nguyên vị trí cuộn / phiên học
+    else location.href = target;
+  }
+  back.onclick = e => { e.preventDefault(); goBack(); };
+
+  const pad = n => String(n).padStart(2, "0");
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => ymd(new Date());
+  const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d + n)); };
+  const readJSON = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const learned = () => new Set(readJSON(KEY, []));
+  const paint = on => { b.setAttribute("aria-pressed", on); b.textContent = on ? "✓ Đã thuộc" : "Đánh dấu đã thuộc"; };
+  paint(learned().has(WORD.id));
+  window.addEventListener("pageshow", () => paint(learned().has(WORD.id)));
+
+  b.onclick = () => {
+    const s = learned(), srs = readJSON(SKEY, { cards: {}, log: {} }), t = today(), id = WORD.id;
+    srs.cards = srs.cards || {}; srs.log = srs.log || {}; srs.del = srs.del || {};
+    const on = !s.has(id);
+    if (on) {
+      s.add(id);
+      if (!srs.cards[id]) {                              // tính là từ mới hôm nay + vào lịch ôn 1·3·7·14
+        srs.cards[id] = { stage: 0, start: t, due: addDays(t, OFFSET0), lapses: 0, u: Date.now() };
+        delete srs.del[id];
+        const L = srs.log[t] || (srs.log[t] = { new: [], ok: 0, fail: 0 });
+        L.new.push(id);
+      }
+    } else {
+      s.delete(id);
+      delete srs.cards[id];
+      srs.del[id] = Date.now();                          // để thiết bị khác biết từ này đã bỏ đánh dấu
+      if (srs.log[t]) srs.log[t].new = srs.log[t].new.filter(x => x !== id);
+    }
+    write(KEY, [...s].sort((x, y) => x - y));
+    write(SKEY, srs);
+    paint(on);
+    if (on) setTimeout(goBack, 350);                     // đã thuộc → quay về trang trước
+  };
+})();
+</script>
+</body>
+</html>

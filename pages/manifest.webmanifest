@@ -1,0 +1,10 @@
+{
+  "name": "HSK 4 · Từ vựng",
+  "short_name": "HSK 4",
+  "start_url": "../index.html#hoc",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#fbfcf7",
+  "theme_color": "#d62828",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
