@@ -71,6 +71,17 @@
   .rem .warnbox{font-size:13px;background:#fff4e5;border:1px solid #f3c98b;border-radius:8px;padding:8px 10px;margin:0 0 10px}
   .rem .actions{margin-top:14px}
 
+  /* đọc thử */
+  .mic.rec{border-color:var(--red);color:var(--red);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{background:#ffecec}}
+  .pron{font-size:15px;margin-top:10px;min-height:0;border-radius:10px}
+  .pron:not(:empty){padding:8px 12px;border:1px solid var(--line);background:#fff}
+  .pron.good{background:#eef8f1;border-color:#bfe0cb;color:#155d34}
+  .pron.near{background:#fff7e8;border-color:#f3d39b;color:#8a5a00}
+  .pron.bad{background:#fff1f1;border-color:#f1c0c0;color:#9b1c1c}
+  .pron.listen{background:#eef3fb;border-color:#c9d9ea;color:var(--blue)}
+  .pron .zh{font-family:var(--zh);font-size:20px;font-weight:400}
+
   /* học tập */
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
@@ -237,7 +248,7 @@
       <button data-v="all" aria-pressed="false">Tất cả</button>
       <button data-v="done" aria-pressed="false">Ôn từ đã học</button>
     </div>
-    <span style="margin-left:auto">Phím tắt: <b>Space</b> hiện nghĩa / từ khác · <b>Enter</b> đã thuộc · <b>P</b> phát âm</span>
+    <span style="margin-left:auto">Phím tắt: <b>Space</b> hiện nghĩa / từ khác · <b>Enter</b> đã thuộc · <b>P</b> phát âm · <b>R</b> đọc thử</span>
   </div>
 
   <section>
@@ -346,8 +357,10 @@ function renderStudy() {
           : `<button class="btn primary" data-act="reveal">Hiện nghĩa<kbd>Space</kbd></button>`}
         <button class="btn ok ${done ? "on" : ""}" data-act="learn">${done ? "✓ Đã thuộc" : "Đánh dấu đã thuộc"}<kbd>Enter</kbd></button>
         ${!revealed ? `<button class="btn ghost" data-act="next">Bỏ qua</button>` : ""}
+        ${micBtn(w)}
         ${w.page ? `<a class="btn ghost" href="${esc(BASE + w.page)}">Bài học chi tiết →</a>` : ""}
       </div>
+      ${pronBox(w)}
     </div>`;
 }
 function toggleLearned(id, value) {
@@ -626,8 +639,10 @@ function renderSrs() {
             ? `<button class="btn primary" data-sact="reveal">Hiện nghĩa<kbd>Space</kbd></button>`
             : `<button class="btn bad" data-sact="fail">Quên<kbd>1</kbd></button>
                <button class="btn good" data-sact="ok">Nhớ<kbd>2</kbd></button>`}
+        ${micBtn(w)}
         ${w.page ? `<a class="btn ghost" href="${esc(BASE + w.page)}">Bài học chi tiết →</a>` : ""}
       </div>
+      ${pronBox(w)}
     </div>`;
 }
 function finishHtml(title) {
@@ -774,6 +789,7 @@ document.addEventListener("keydown", e => {
       else if (e.key === "Enter") sessAct("ok");
     } else if (it && sess.revealed && it.type === "rev" && (e.key === "1" || e.key === "2")) sessAct(e.key === "1" ? "fail" : "ok");
     else if (it && e.key.toLowerCase() === "p") speak(BY_ID.get(it.id).zh);
+    else if (it && e.key.toLowerCase() === "r") pronCheck(BY_ID.get(it.id));
     return;
   }
   if (!cur) return;
@@ -786,6 +802,104 @@ document.addEventListener("keydown", e => {
     const on = toggleLearned(cur.id);
     if (on && pool === "todo") pickRandom(); else renderStudy();
   } else if (e.key.toLowerCase() === "p") speak(cur.zh);
+  else if (e.key.toLowerCase() === "r") pronCheck(cur);
+});
+
+/* ======================= KIỂM TRA ĐỌC (Web Speech API của trình duyệt) ======================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const PINYIN_LIB = "https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js";
+const pron = {};               // kết quả gần nhất theo id từ: {state, msg}
+let recog = null, recogId = null, pinyinLoad = null;
+const loadPinyin = () => pinyinLoad || (pinyinLoad = new Promise((res, rej) => {
+  const s = document.createElement("script");
+  s.src = PINYIN_LIB; s.onload = () => res(window.pinyinPro); s.onerror = () => { pinyinLoad = null; rej(new Error("không tải được bộ chuyển pinyin")); };
+  document.head.appendChild(s);
+}));
+const MIC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>';
+function micBtn(w) {
+  const on = recogId === w.id;
+  return `<button class="btn ghost mic ${on ? "rec" : ""}" data-mic="${w.id}" title="Đọc từ này, máy sẽ kiểm tra">${MIC} ${on ? "Đang nghe…" : "Đọc thử"}<kbd>R</kbd></button>`;
+}
+function pronBox(w) {
+  const r = pron[w.id];
+  return `<div class="pron ${r ? r.state : ""}" data-pron="${w.id}">${r ? r.msg : ""}</div>`;
+}
+function paintPron(id) {
+  const w = BY_ID.get(id);
+  document.querySelectorAll(`[data-pron="${id}"]`).forEach(el => { el.outerHTML = pronBox(w); });
+  document.querySelectorAll(`[data-mic="${id}"]`).forEach(el => { el.outerHTML = micBtn(w); });
+}
+const setPron = (id, state, msg) => { pron[id] = { state, msg }; paintPron(id); };
+
+/* chuẩn hoá pinyin để so sánh: bỏ dấu cách, dấu câu, viết thường; toneless = bỏ cả dấu thanh */
+const pyNorm = s => s.normalize("NFC").toLowerCase().replace(/[^a-züÀ-ɏ̀-ͯ]/g, "");
+const pyToneless = s => pyNorm(s).normalize("NFD").replace(/[̀-̄̌]/g, "").normalize("NFC");
+const onlyHan = s => s.replace(/[^㐀-鿿]/g, "");
+
+async function judge(w, alts) {
+  const target = w.zh, tPy = pyNorm(w.py), tBare = pyToneless(w.py);
+  const heard = alts.map(onlyHan).filter(Boolean);
+  if (!heard.length) return ["bad", "Máy không nghe ra chữ Hán nào. Đọc to, rõ và gần micro hơn nhé."];
+  if (heard.some(h => h === target)) return ["good", `✅ Chính xác! Máy nghe được: <b class="zh">${esc(target)}</b>`];
+  let py;
+  try { py = await loadPinyin(); } catch { py = null; }
+  const toPy = h => py ? py.pinyin(h, { type: "string", toneType: "symbol", separator: "" }) : "";
+  // đọc đúng âm và thanh nhưng máy chọn chữ đồng âm khác → vẫn tính đúng
+  for (const h of heard) if (py && pyNorm(toPy(h)) === tPy)
+    return ["good", `✅ Đúng âm và thanh! Máy viết thành <b class="zh">${esc(h)}</b> (${esc(toPy(h))}) — đồng âm với ${esc(target)}.`];
+  for (const h of heard) if (py && pyToneless(toPy(h)) === tBare)
+    return ["near", `⚠️ Gần đúng — đúng âm nhưng <b>sai thanh</b>: máy nghe <b class="zh">${esc(h)}</b> (${esc(toPy(h))}), đáp án là ${esc(w.py)}.`];
+  if (heard.some(h => h.includes(target)))
+    return ["good", `✅ Đúng! Máy nghe được: <b class="zh">${esc(heard.find(h => h.includes(target)))}</b>`];
+  const h = heard[0];
+  return ["bad", `❌ Chưa đúng: máy nghe <b class="zh">${esc(h)}</b>${py ? ` (${esc(toPy(h))})` : ""}. Bấm 🔊 nghe mẫu rồi thử lại.`];
+}
+
+function pronCheck(w) {
+  if (recog) { recog.abort(); return; }                     // bấm lần nữa = dừng
+  if (!SR) return setPron(w.id, "bad", "Trình duyệt này không có nhận giọng nói. Dùng Chrome, Edge hoặc Safari (máy tính / điện thoại).");
+  if (navigator.brave) return setPron(w.id, "bad", "Brave đã tắt nhận giọng nói của trình duyệt. Mở trang bằng Chrome, Edge hoặc Safari để dùng “Đọc thử”.");
+  player.pause(); if (hasTTS) speechSynthesis.cancel();
+  loadPinyin().catch(() => {});                               // nạp sẵn trong lúc nghe
+  const r = new SR();
+  r.lang = "zh-CN"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 5;
+  recog = r; recogId = w.id;
+  setPron(w.id, "listen", "🎙 Đang nghe… đọc từ này một lần.");
+  let got = false;
+  r.onresult = async e => {
+    got = true;
+    const alts = [...e.results[0]].map(a => a.transcript);
+    const [state, msg] = await judge(w, alts);
+    setPron(w.id, state, msg);
+    if (state === "good") revealIfHidden(w);
+  };
+  r.onerror = e => {
+    got = true;
+    const M = {
+      "not-allowed": "Bạn chưa cho phép dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ → cho phép Micro.",
+      "service-not-allowed": "Trình duyệt không cho phép nhận giọng nói ở trang này.",
+      "no-speech": "Không nghe thấy gì. Bấm “Đọc thử” rồi đọc ngay nhé.",
+      "audio-capture": "Không tìm thấy micro.",
+      "network": "Nhận giọng nói cần kết nối mạng (trình duyệt gửi âm thanh lên máy chủ nhận dạng).",
+      "aborted": "Đã dừng.",
+    };
+    setPron(w.id, "bad", M[e.error] || "Lỗi nhận giọng nói: " + e.error);
+  };
+  r.onend = () => {
+    recog = null; recogId = null;
+    if (!got) setPron(w.id, "bad", "Không nghe thấy gì. Thử lại nhé.");
+    else paintPron(w.id);
+  };
+  try { r.start(); } catch (err) { recog = null; recogId = null; setPron(w.id, "bad", "Không bật được micro: " + err.message); }
+}
+/* đọc đúng mà chưa mở đáp án → mở luôn để xem lại */
+function revealIfHidden(w) {
+  if (view === "learn") { const it = sessItem(); if (it && it.id === w.id && it.type === "rev" && !sess.revealed) { sess.revealed = true; renderSrs(); } }
+  else if (cur && cur.id === w.id && !revealed) { revealed = true; renderStudy(); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-mic]");
+  if (b) pronCheck(BY_ID.get(+b.dataset.mic));
 });
 
 /* ======================= ĐỒNG BỘ SUPABASE (đăng nhập Google) ======================= */
