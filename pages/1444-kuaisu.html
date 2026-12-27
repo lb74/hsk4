@@ -120,11 +120,28 @@
   ol.long{list-style:none;counter-reset:q;padding:0;margin:0;display:grid;gap:14px}
   ol.long > li{counter-increment:q;background:var(--card);border:1px solid #dfe5ee;border-radius:12px;padding:14px 16px 12px 58px;position:relative}
   ol.long > li::before{content:counter(q) ".";position:absolute;left:18px;top:14px;font-size:24px;font-weight:700;color:var(--ink)}
-  .hint-btn{margin-top:10px;font:inherit;font-size:14px;cursor:pointer;background:none;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:3px 12px}
-  .hint-btn:hover{background:#e7f5ec}
-  .hint{display:none;margin-top:10px;padding:10px 12px;background:#f3faf5;border-left:3px solid var(--green);border-radius:6px}
-  .hint.open{display:block}
-  .hint .lbl{font-size:12px;color:var(--green);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+  /* câu bị che: chỉ còn loa + con mắt, bấm con mắt mới hiện chữ */
+  .veil{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+  .veil .top{display:flex;align-items:center;gap:8px;min-height:34px}
+  .veil .top .tag{margin:0;vertical-align:0}
+  .eye{width:34px;height:34px;border-radius:50%;border:1.5px solid #b9c7da;background:#fff;color:#6b7a90;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .eye:hover{background:#eef3fb}
+  .eye svg{width:18px;height:18px}
+  .eye .on{display:none}
+  .eye[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+  .eye[aria-pressed="true"] .on{display:block}.eye[aria-pressed="true"] .off{display:none}
+  .veil .txt{display:none;margin-top:4px}
+  .veil.open .txt{display:block}
+  .all-btn{font:600 13px var(--ui);cursor:pointer;margin-left:auto;background:#fff;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:3px 12px;white-space:nowrap}
+  .all-btn:hover{background:#eef3fb}
+  @media (max-width:720px){
+    #wenda h2,#taolun h2{flex-wrap:wrap;gap:4px 10px}
+    #wenda h2 small,#taolun h2 small{order:3;flex-basis:100%}
+    .veil .txt{margin-left:-46px;margin-top:8px}       /* chữ dùng hết bề ngang, không thụt theo loa */
+  }
+  ol.long .tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;background:#e7f5ec;color:var(--green)}
+  ol.long .veil + .veil{margin-top:8px;padding-top:8px;border-top:1px dashed #d5dbe4}
 
   .foot{margin-top:40px;display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
   .foot a{color:var(--blue);text-decoration:none}
@@ -138,8 +155,8 @@
     .tabs{display:none}
   }
   @media print{
-    .controls,.say,.hint-btn,.foot{display:none}
-    .hint{display:block}
+    .controls,.say,.eye,.all-btn,.foot{display:none}
+    .veil .txt{display:block}
   }
 </style>
 </head>
@@ -418,6 +435,15 @@ const sent = (o, tag = "") => `
       <div class="py-line">${o.py}</div>
       <div class="vi-line">${o.vi}</div></div>
   </div>`;
+/* Câu luyện nghe: che chữ, chỉ để loa và con mắt */
+const EYE = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const veiled = (o, tag = "") => `
+  <div class="veil">${sayBtn(o.zh)}
+    <div><div class="top"><button class="eye" aria-pressed="false" title="Hiện / che chữ" aria-label="Hiện chữ">${EYE}</button>${tag}</div>
+      <div class="txt"><div class="zh-line">${o.zh}</div>
+        <div class="py-line">${o.py}</div>
+        <div class="vi-line">${o.vi}</div></div></div>
+  </div>`;
 const formula = parts => `<span class="formula">${parts.map(p => /[一-鿿]/.test(p) && !p.includes("[") ? `<b>${p}</b>` : (p === "+" || p === "|" ? `<span>${p}</span>` : `<i>${p}</i>`)).join("")}</span>`;
 
 function render(w) {
@@ -477,24 +503,23 @@ function render(w) {
   </section>
 
   <section id="wenda">
-    <h2><span class="zh">问答</span> 5 câu hỏi – trả lời <small>luyện cách dùng từ</small></h2>
+    <h2><span class="zh">问答</span> 5 câu hỏi – trả lời <small>bấm loa để nghe, bấm con mắt để hiện chữ</small><button class="all-btn">Hiện tất cả</button></h2>
     <div class="qa">
       ${w.qa.map((x, i) => `
         <div class="qa-item">
-          <div class="q">${sent(x.q, `<span class="tag">问 ${i + 1}</span>`)}</div>
-          <div class="a">${sent(x.a, '<span class="tag">答</span>')}</div>
+          <div class="q">${veiled(x.q, `<span class="tag">问 ${i + 1}</span>`)}</div>
+          <div class="a">${veiled(x.a, '<span class="tag">答</span>')}</div>
         </div>`).join("")}
     </div>
   </section>
 
   <section id="taolun">
-    <h2><span class="zh">讨论</span> 5 câu hỏi về đời sống thực tế <small>tự trả lời trước, rồi xem gợi ý</small></h2>
+    <h2><span class="zh">讨论</span> 5 câu hỏi về đời sống thực tế <small>nghe, tự trả lời trước, rồi nghe gợi ý</small><button class="all-btn">Hiện tất cả</button></h2>
     <ol class="long">
       ${w.discuss.map(x => `
         <li>
-          ${sent(x.q)}
-          <button class="hint-btn">Xem gợi ý trả lời</button>
-          <div class="hint"><div class="lbl">Gợi ý trả lời</div>${sent(x.a)}</div>
+          ${veiled(x.q)}
+          ${veiled(x.a, '<span class="tag">Gợi ý trả lời</span>')}
         </li>`).join("")}
     </ol>
   </section>
@@ -566,12 +591,17 @@ function ttsSpeak(text, rate, done) {
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-say]");
   if (t) { speak(t.dataset.say, t); return; }
-  const h = e.target.closest(".hint-btn");
-  if (h) {
-    const box = h.nextElementSibling;
-    box.classList.toggle("open");
-    h.textContent = box.classList.contains("open") ? "Ẩn gợi ý" : "Xem gợi ý trả lời";
-  }
+  const eye = e.target.closest(".eye"), all = e.target.closest(".all-btn");
+  if (!eye && !all) return;
+  const sec = e.target.closest("section"), veils = [...sec.querySelectorAll(".veil")];
+  const setOpen = (v, on) => {
+    v.classList.toggle("open", on);
+    const b = v.querySelector(".eye");
+    b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Che chữ" : "Hiện chữ");
+  };
+  if (eye) { const v = eye.closest(".veil"); setOpen(v, !v.classList.contains("open")); }
+  else { const on = veils.some(v => !v.classList.contains("open")); veils.forEach(v => setOpen(v, on)); }
+  sec.querySelector(".all-btn").textContent = veils.every(v => v.classList.contains("open")) ? "Che tất cả" : "Hiện tất cả";
 });
 
 /* ======================= BẬT/TẮT PINYIN & NGHĨA ======================= */
@@ -591,12 +621,13 @@ bindToggle("tVi", "hide-vi");
 (function () {
   const KEY = "hsk4-learned", SKEY = "hsk4-srs", OFFSET0 = 1, b = document.getElementById("tLearn");
   const ss = { get(k){ try { return sessionStorage.getItem(k); } catch { return null; } } };
-  /* Trang chủ ghi lại tab nguồn (học tập / từ vựng) khi mở bài này */
-  const from = ss.get("hsk4-from") === "learn" ? "learn" : "vocab";
-  const target = "../index.html" + (from === "learn" ? "#hoc" : "#tu-vung");
+  /* Trang chủ ghi lại tab nguồn (học tập / hỏi đáp / từ vựng) khi mở bài này */
+  const from = ["learn", "qa"].find(v => v === ss.get("hsk4-from")) || "vocab";
+  const target = "../index.html" + { learn: "#hoc", qa: "#hoi-dap", vocab: "#tu-vung" }[from];
   const back = document.getElementById("backLink");
   back.href = target;
   if (from === "learn") { back.textContent = "← Học tập"; back.title = "Về màn Học tập"; }
+  if (from === "qa") { back.textContent = "← Hỏi đáp"; back.title = "Về phần nghe câu hỏi ngẫu nhiên"; }
   const openedFromIndex = (ss.get("hsk4-from-page") || "") === decodeURIComponent(location.pathname.split("/").pop());
   function goBack() {
     if (openedFromIndex && history.length > 1) history.back();   // giữ nguyên vị trí cuộn / phiên học

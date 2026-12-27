@@ -168,6 +168,27 @@
   .say svg{width:18px;height:18px}
   .empty{grid-column:1/-1;text-align:center;padding:30px 0;font-size:18px;color:var(--green)}
 
+  /* nghe câu hỏi ngẫu nhiên */
+  .qa-row{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:16px 0}
+  .qa-row + .qa-row{border-top:1px dashed #d5dbe4}
+  .qa-row .top{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700;color:var(--blue)}
+  .qa-row.a .top{color:var(--green)}
+  .qa-row .say{width:52px;height:52px}.qa-row .say svg{width:24px;height:24px}
+  .eye{width:40px;height:40px;border-radius:50%;border:1.5px solid #b9c7da;background:#fff;color:#6b7a90;
+    display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .eye:hover{background:#eef3fb}.eye svg{width:20px;height:20px}
+  .eye[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+  .qa-txt .z{font-family:var(--zh);font-size:27px;line-height:1.45}
+  .qa-txt .z em{font-style:normal;color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
+  .qa-txt .p{color:#4a5a70}.qa-txt .v{color:var(--green)}
+
+  @media (max-width:720px){
+    .badge,.tabs button{white-space:nowrap}
+    .brand{gap:4px}.tabs{margin-left:0;gap:0}.tabs button .zh{display:none}.tabs button{font-size:16px}
+    .qa-txt{margin-left:-68px;margin-top:8px}          /* chữ dùng hết bề ngang, không thụt theo loa */
+    .qa-txt .z{font-size:24px}
+  }
+
   /* list */
   section{margin-top:34px}
   h2{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;font-size:20px;color:var(--blue)}
@@ -210,6 +231,7 @@
       <span class="badge">HSK 4</span>
       <nav class="tabs" id="tabs">
         <button data-view="learn" aria-pressed="true"><span class="zh">学习</span>Học tập<span class="due" id="dueBadge" hidden></span></button>
+        <button data-view="qa" aria-pressed="false"><span class="zh">问答</span>Hỏi đáp</button>
         <button data-view="vocab" aria-pressed="false"><span class="zh">词汇</span>Từ vựng</button>
       </nav>
     </div>
@@ -236,6 +258,25 @@
       <h2><span class="zh">记录</span> Nhật ký học</h2>
       <div id="hist"></div>
     </section>
+  </div>
+
+  <!-- ======================= MÀN HỎI ĐÁP: NGHE CÂU HỎI NGẪU NHIÊN ======================= -->
+  <div id="viewQa" hidden>
+    <div class="study" style="display:block" id="qa"></div>
+    <div class="mode">
+      Câu hỏi của:
+      <div class="seg" id="qaPool">
+        <button data-v="done">Từ đã học</button>
+        <button data-v="all">Tất cả từ</button>
+      </div>
+      <div class="seg" id="qaKind">
+        <button data-v="all">Cả hai loại</button>
+        <button data-v="0">Hỏi – đáp ngắn</button>
+        <button data-v="1">Đời sống thực tế</button>
+      </div>
+    </div>
+    <p class="hint">Máy đọc một câu hỏi bất kỳ, bạn tự trả lời thành tiếng. Bấm <b>con mắt</b> khi muốn xem chữ, bấm loa ở dòng dưới để nghe câu trả lời mẫu.
+      Phím tắt: <b>Space</b> câu khác · <b>P</b> nghe lại · <b>H</b> hiện câu hỏi · <b>A</b> nghe trả lời · <b>D</b> hiện trả lời</p>
   </div>
 
   <!-- ======================= MÀN TỪ VỰNG ======================= -->
@@ -408,13 +449,16 @@ function loadAudio(w) {
   }));
   return audioLoads.get(w.id);
 }
-function setPlaying(on) { document.querySelectorAll(".say").forEach(b => b.classList.toggle("playing", on)); }
+function setPlaying(on, text) { document.querySelectorAll(".say").forEach(b => b.classList.toggle("playing", on && b.dataset.say === text)); }
+let speakNo = 0;
+function stopSound() { speakNo++; player.pause(); if (hasTTS) speechSynthesis.cancel(); setPlaying(false); }
 async function speak(text) {
-  player.pause();
-  if (hasTTS) speechSynthesis.cancel();
+  stopSound();
+  const no = speakNo;
   await loadAudio(BY_ZH.get(text));
-  setPlaying(true);
-  const done = () => setPlaying(false);
+  if (no !== speakNo) return;              // đã bấm nghe câu khác / rời màn trong lúc tải
+  setPlaying(true, text);
+  const done = () => { if (no === speakNo) setPlaying(false); };
   if (AUDIO[text]) {
     player.src = BASE + AUDIO[text];
     player.onended = done;
@@ -615,7 +659,8 @@ function renderSrs() {
     const due = dueIds().length, nw = Math.min(newQuota(), nextNewIds(DAILY_NEW).length);
     el.innerHTML = due + nw ? `<div class="finish">
         <div class="big" style="color:var(--blue)">Hôm nay: ${due} từ cần ôn · ${nw} từ mới</div>
-        <div class="actions"><button class="btn primary" data-sact="start">Bắt đầu học<kbd>Space</kbd></button></div></div>`
+        <div class="actions"><button class="btn primary" data-sact="start">Bắt đầu học<kbd>Space</kbd></button>
+          <button class="btn ghost" data-view-go="qa">🎧 Nghe câu hỏi ngẫu nhiên</button></div></div>`
       : finishHtml("Hôm nay bạn đã học xong 🎉");
     return;
   }
@@ -651,6 +696,7 @@ function finishHtml(title) {
   return `<div class="finish"><div class="big">${title}</div>
     <div class="count">Ngày mai: ${tomorrow} từ cần ôn${left ? ` · ${DAILY_NEW} từ mới` : ""}</div>
     <div class="actions">${left ? `<button class="btn ok" data-sact="more">Học thêm ${DAILY_NEW} từ mới</button>` : ""}
+      <button class="btn primary" data-view-go="qa">🎧 Nghe câu hỏi ngẫu nhiên</button>
       <button class="btn ghost" data-view-go="vocab">Về danh sách từ</button></div></div>`;
 }
 document.getElementById("srs").addEventListener("click", e => {
@@ -720,15 +766,123 @@ function updateBadge() {
   b.title = `${n} từ cần học/ôn hôm nay`;
 }
 
+/* ======================= HỎI ĐÁP: NGHE CÂU HỎI NGẪU NHIÊN =======================
+   Câu hỏi lấy từ pages/data/qa/<id>.js (tools/build_pages.py tạo): 5 cặp 问答 rồi 5 câu hỏi đời sống. */
+const HSK_QA = window.HSK_QA = window.HSK_QA || {};
+const EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const plain = s => s.replace(/<[^>]+>/g, "").trim();
+let qaPool = store.get("hsk4-qa-pool") === "all" ? "all" : "done";
+let qaKind = ["0", "1"].find(v => v === store.get("hsk4-qa-kind")) || "all";
+let qaDeck = [], qaPos = -1, qaSig = "", qaState = "idle", qaOpen = { q: false, a: false };   // idle | loading | ready | error
+const qaLoads = new Map();
+
+function loadQa(id) {
+  if (!qaLoads.has(id)) qaLoads.set(id, new Promise(res => {
+    const s = document.createElement("script");
+    s.src = `${BASE}data/qa/${id}.js`;
+    s.onload = res;
+    s.onerror = () => { qaLoads.delete(id); res(); };       // lần sau thử lại
+    document.head.appendChild(s);
+  }));
+  return Promise.all([qaLoads.get(id), loadAudio(BY_ID.get(id))]);
+}
+const qaIds = () => WORDS.filter(w => w.page && (qaPool === "all" || learned.has(w.id))).map(w => w.id);
+const qaItem = () => qaDeck[qaPos];
+const qaRow = () => { const it = qaItem(), rows = it && HSK_QA[it.id]; return rows && rows[it.n]; };
+/* Xáo cả bộ rồi đi lần lượt: hết bộ mới lặp lại; hai câu liền nhau không cùng một từ (khi còn từ khác) */
+function qaShuffle() {
+  const last = qaItem(), ns = qaKind === "0" ? [0, 1, 2, 3, 4] : qaKind === "1" ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const d = qaIds().flatMap(id => ns.map(n => ({ id, n })));
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  for (let i = 0; i < d.length; i++) {
+    const before = i ? d[i - 1] : last;
+    if (!before || before.id !== d[i].id) continue;
+    const j = d.findIndex((x, k) => k > i && x.id !== before.id);
+    if (j > 0) [d[i], d[j]] = [d[j], d[i]];
+  }
+  qaDeck = d; qaPos = -1;
+}
+async function qaNext() {
+  if (qaPos + 1 >= qaDeck.length) qaShuffle();
+  if (!qaDeck.length) { qaState = "idle"; return renderQa(); }
+  qaPos++;
+  await qaShow();
+}
+async function qaShow() {
+  const it = qaItem();
+  qaOpen = { q: false, a: false }; qaState = "loading"; stopSound(); renderQa();
+  await loadQa(it.id);
+  if (qaItem() !== it) return;                              // đã bấm sang câu khác
+  qaState = qaRow() ? "ready" : "error"; renderQa();
+  if (qaState === "ready" && view === "qa") speak(plain(qaRow()[1][0]));
+  if (qaDeck[qaPos + 1]) loadQa(qaDeck[qaPos + 1].id);      // nạp sẵn câu sau để bấm là đọc ngay
+}
+/* Mở màn / đổi lựa chọn / học thêm từ → xáo lại khi danh sách từ thay đổi */
+function qaRefresh() {
+  const sig = [qaPool, qaKind, ...qaIds()].join();
+  if (sig !== qaSig) { qaSig = sig; qaDeck = []; qaPos = -1; qaShuffle(); qaState = "idle"; }
+  renderQa();
+}
+function qaLine(who, label, t) {
+  const open = qaOpen[who];
+  return `<div class="qa-row ${who}">
+    <button class="say" data-say="${esc(plain(t[0]))}" title="Nghe" aria-label="${label}: nghe">${ICON}</button>
+    <div><div class="top"><button class="eye" data-eye="${who}" aria-pressed="${open}" title="Hiện / che chữ" aria-label="${label}: ${open ? "che chữ" : "hiện chữ"}">${open ? EYE_ON : EYE_OFF}</button>${label}</div>
+      ${open ? `<div class="qa-txt"><div class="z">${t[0]}</div><div class="p">${t[1]}</div><div class="v">${t[2]}</div></div>` : ""}</div></div>`;
+}
+function renderQa() {
+  const el = document.getElementById("qa"), n = qaDeck.length;
+  if (!n) {
+    el.innerHTML = `<div class="finish"><div class="big" style="color:var(--blue)">Chưa có từ nào đã học</div>
+      <div class="count">Học vài từ ở màn Học tập trước, hoặc nghe câu hỏi của tất cả từ.</div>
+      <div class="actions"><button class="btn primary" data-qact="all">Nghe tất cả từ</button></div></div>`;
+    return;
+  }
+  if (qaState === "idle") {
+    el.innerHTML = `<div class="finish"><div class="big" style="color:var(--blue)">${n} câu hỏi, đọc theo thứ tự ngẫu nhiên</div>
+      <div class="actions"><button class="btn primary" data-qact="next">Bắt đầu nghe<kbd>Space</kbd></button></div></div>`;
+    return;
+  }
+  const row = qaRow(), w = BY_ID.get(qaItem().id);
+  const body = qaState === "loading" ? `<div class="empty" style="color:var(--muted)">Đang tải câu hỏi…</div>`
+    : qaState === "error" ? `<div class="empty" style="color:var(--red)">Không tải được câu hỏi. Kiểm tra mạng rồi bấm “Thử lại”.</div>`
+    : qaLine("q", "Câu hỏi", row[1]) + qaLine("a", row[0] ? "Gợi ý trả lời" : "Trả lời", row[2]);
+  el.innerHTML = `
+    <div class="qbar"><span>Câu ${qaPos + 1} / ${n}</span><div class="bar"><i style="width:${(qaPos + 1) / n * 100}%"></i></div>
+      ${row ? `<span>${row[0] ? "Đời sống thực tế" : "Hỏi – đáp ngắn"}</span>` : ""}</div>
+    ${body}
+    <div class="actions">
+      ${qaState === "error" ? `<button class="btn primary" data-qact="retry">Thử lại</button>` : ""}
+      <button class="btn ${qaState === "error" ? "ghost" : "primary"}" data-qact="next">🔀 Câu khác<kbd>Space</kbd></button>
+      ${row && (qaOpen.q || qaOpen.a) ? `<a class="btn ghost" href="${esc(BASE + w.page)}">Bài của từ ${esc(w.zh)} →</a>` : ""}
+    </div>`;
+}
+const qaToggle = who => { if (qaState === "ready") { qaOpen[who] = !qaOpen[who]; renderQa(); } };
+const qaSay = who => { if (qaState === "ready") speak(plain(qaRow()[who === "q" ? 1 : 2][0])); };
+document.getElementById("qa").addEventListener("click", e => {
+  const eye = e.target.closest("[data-eye]"), b = e.target.closest("[data-qact]");
+  if (eye) { qaToggle(eye.dataset.eye); document.querySelector(`[data-eye="${eye.dataset.eye}"]`).focus(); }
+  else if (b && b.dataset.qact === "next") qaNext();
+  else if (b && b.dataset.qact === "retry") qaShow();
+  else if (b) { document.querySelector('#qaPool [data-v="all"]').click(); qaNext(); }
+});
+bindSeg("qaPool", () => qaPool, v => { qaPool = v; store.set("hsk4-qa-pool", v); stopSound(); qaRefresh(); });
+bindSeg("qaKind", () => qaKind, v => { qaKind = v; store.set("hsk4-qa-kind", v); stopSound(); qaRefresh(); });
+
 /* ---- chuyển màn ---- */
 let view = "learn";
+const HASH = { learn: "#hoc", qa: "#hoi-dap", vocab: "#tu-vung" };
 function setView(v) {
+  if (view === "qa" && v !== "qa") stopSound();
   view = v;
   document.getElementById("viewVocab").hidden = v !== "vocab";
   document.getElementById("viewLearn").hidden = v !== "learn";
+  document.getElementById("viewQa").hidden = v !== "qa";
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
   if (v === "learn") { if (sess && !sessItem()) sess = null; renderSrs(); renderLearnStats(); }
-  const h = v === "learn" ? "#hoc" : "#tu-vung";
+  if (v === "qa") qaRefresh();
+  const h = HASH[v];
   if (location.hash !== h) history.replaceState(null, "", h);
 }
 /* Ghi nhớ đang ở tab nào khi mở bài chi tiết, để trang chi tiết quay về đúng tab */
@@ -743,13 +897,14 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-view], [data-view-go]");
   if (b) setView(b.dataset.view || b.dataset.viewGo);
 });
-const viewFromHash = () => location.hash === "#tu-vung" ? "vocab" : "learn";
+const viewFromHash = () => Object.keys(HASH).find(v => HASH[v] === location.hash) || "learn";
 window.addEventListener("hashchange", () => setView(viewFromHash()));
 
 /* ======================= TIẾN ĐỘ ======================= */
 function renderProgress() {
   updateBadge();
   if (view === "learn") renderLearnStats();
+  if (view === "qa" && !qaItem()) qaRefresh();              // vừa đồng bộ xong thì có từ đã học
 }
 document.getElementById("resetBtn").onclick = () => {
   const n = learned.size + Object.keys(srs.cards).length;
@@ -790,6 +945,13 @@ document.addEventListener("keydown", e => {
     } else if (it && sess.revealed && it.type === "rev" && (e.key === "1" || e.key === "2")) sessAct(e.key === "1" ? "fail" : "ok");
     else if (it && e.key.toLowerCase() === "p") speak(BY_ID.get(it.id).zh);
     else if (it && e.key.toLowerCase() === "r") pronCheck(BY_ID.get(it.id));
+    return;
+  }
+  if (view === "qa") {                                      // phím tắt màn Hỏi đáp
+    const k = e.key.toLowerCase();
+    if (e.code === "Space") { e.preventDefault(); if (e.target.closest("button, a")) e.target.blur(); if (!e.repeat) qaNext(); }
+    else if (k === "p") qaSay("q"); else if (k === "a") qaSay("a");
+    else if (k === "h") qaToggle("q"); else if (k === "d") qaToggle("a");
     return;
   }
   if (!cur) return;
