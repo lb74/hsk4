@@ -133,12 +133,29 @@
   .eye[aria-pressed="true"] .on{display:block}.eye[aria-pressed="true"] .off{display:none}
   .veil .txt{display:none;margin-top:4px}
   .veil.open .txt{display:block}
+  /* nghe – viết lại: ô nhập hiện ra khi bấm loa của câu bị che */
+  .dict{margin-top:8px}
+  .dict form{display:flex;gap:8px;align-items:flex-end}
+  .dict textarea{display:block;resize:none;overflow:hidden;flex:1;min-width:0;font-family:var(--zh);font-size:21px;line-height:1.3;border:1.5px solid #b9c7da;border-radius:10px;padding:5px 12px;background:#fff;color:var(--ink)}
+  .dict textarea::placeholder{font:14px var(--ui);color:#8a96a8}
+  .dict textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2f5d9e22}
+  .dict form button{flex:none;font:600 14px var(--ui);cursor:pointer;border:0;border-radius:10px;padding:0 14px;height:40px;background:var(--blue);color:#fff}
+  .dict form button:hover{background:#244b82}
+  .veil > div,ol.long > li{min-width:0}
+  @media (max-width:720px){ .dict form{flex-direction:column;align-items:stretch} .dict textarea{flex:none} }
+  .dict .res{margin-top:8px;border:1px solid #f1c0c0;background:#fff5f5;border-radius:10px;padding:8px 12px;font-size:14px}
+  .dict .res:empty{display:none}
+  .dict .res.ok{border-color:#bfe0cb;background:#eef8f1}
+  .dict .diff{font-family:var(--zh);font-size:23px;line-height:1.5;overflow-wrap:anywhere}
+  .dict .diff .hit{color:var(--green)}
+  .dict .diff .bad{color:#a11;text-decoration:line-through;text-decoration-thickness:2px}
+  .dict .diff .gap{color:#a11;font-weight:700}
   .all-btn{font:600 13px var(--ui);cursor:pointer;margin-left:auto;background:#fff;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:3px 12px;white-space:nowrap}
   .all-btn:hover{background:#eef3fb}
   @media (max-width:720px){
     #wenda h2,#taolun h2{flex-wrap:wrap;gap:4px 10px}
     #wenda h2 small,#taolun h2 small{order:3;flex-basis:100%}
-    .veil .txt{margin-left:-46px;margin-top:8px}       /* chữ dùng hết bề ngang, không thụt theo loa */
+    .veil .txt,.dict{margin-left:-46px;margin-top:8px}       /* chữ dùng hết bề ngang, không thụt theo loa */
   }
   ol.long .tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;background:#e7f5ec;color:var(--green)}
   ol.long .veil + .veil{margin-top:8px;padding-top:8px;border-top:1px dashed #d5dbe4}
@@ -155,7 +172,7 @@
     .tabs{display:none}
   }
   @media print{
-    .controls,.say,.eye,.all-btn,.foot{display:none}
+    .controls,.say,.eye,.dict,.all-btn,.foot{display:none}
     .veil .txt{display:block}
   }
 </style>
@@ -516,7 +533,7 @@ function render(w) {
   </section>
 
   <section id="wenda">
-    <h2><span class="zh">问答</span> 5 câu hỏi – trả lời <small>bấm loa để nghe, bấm con mắt để hiện chữ</small><button class="all-btn">Hiện tất cả</button></h2>
+    <h2><span class="zh">问答</span> 5 câu hỏi – trả lời <small>bấm loa để nghe rồi viết lại, bấm con mắt để hiện chữ</small><button class="all-btn">Hiện tất cả</button></h2>
     <div class="qa">
       ${w.qa.map((x, i) => `
         <div class="qa-item">
@@ -527,7 +544,7 @@ function render(w) {
   </section>
 
   <section id="taolun">
-    <h2><span class="zh">讨论</span> 5 câu hỏi về đời sống thực tế <small>nghe, tự trả lời trước, rồi nghe gợi ý</small><button class="all-btn">Hiện tất cả</button></h2>
+    <h2><span class="zh">讨论</span> 5 câu hỏi về đời sống thực tế <small>nghe và viết lại, tự trả lời trước, rồi nghe gợi ý</small><button class="all-btn">Hiện tất cả</button></h2>
     <ol class="long">
       ${w.discuss.map(x => `
         <li>
@@ -603,7 +620,7 @@ function ttsSpeak(text, rate, done) {
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-say]");
-  if (t) { speak(t.dataset.say, t); return; }
+  if (t) { openDictation(t); speak(t.dataset.say, t); return; }
   const eye = e.target.closest(".eye"), all = e.target.closest(".all-btn");
   if (!eye && !all) return;
   const sec = e.target.closest("section"), veils = [...sec.querySelectorAll(".veil")];
@@ -616,6 +633,82 @@ document.addEventListener("click", e => {
   else { const on = veils.some(v => !v.classList.contains("open")); veils.forEach(v => setOpen(v, on)); }
   sec.querySelector(".all-btn").textContent = veils.every(v => v.classList.contains("open")) ? "Che tất cả" : "Hiện tất cả";
 });
+
+/* ======================= NGHE – VIẾT LẠI (chính tả) =======================
+   Bấm loa của câu đang che → hiện ô nhập chữ Hán; bấm ✓ (hoặc Enter) để so với câu vừa nghe. */
+function openDictation(btn) {
+  const veil = btn.classList.contains("say") && btn.closest(".veil");
+  if (!veil) return;
+  let box = veil.querySelector(".dict");
+  if (!box) {
+    if (veil.classList.contains("open")) return;      // chữ đang hiện sẵn thì không cần viết lại
+    box = document.createElement("div");
+    box.className = "dict";
+    box.innerHTML = `<form><textarea rows="1" lang="zh-CN" placeholder="Nghe rồi viết lại bằng chữ Hán…" aria-label="Viết lại câu vừa nghe" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="submit" title="Kiểm tra (Enter)">✓ Kiểm tra</button></form><div class="res" role="status"></div>`;
+    veil.querySelector(".top").after(box);
+    const input = box.querySelector("textarea"), form = box.querySelector("form");
+    let composing = false, endedAt = 0;               // Enter để chọn chữ trong bộ gõ pinyin không được tính là nộp bài
+    input.addEventListener("compositionstart", () => { composing = true; });
+    input.addEventListener("compositionend", () => { composing = false; endedAt = Date.now(); });
+    input.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || composing || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (Date.now() - endedAt >= 50) form.requestSubmit();
+    });
+    input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = input.scrollHeight + 3 + "px"; });   // câu dài tự xuống dòng
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      checkDictation(veil, box, btn.dataset.say, input.value);
+    });
+  }
+  box.querySelector("textarea").focus({ preventScroll: true });
+}
+/* Tách câu thành từng chữ để so: bỏ dấu câu và khoảng trắng, số 1–2 chữ số đổi sang chữ Hán */
+function dictChars(text) {
+  const D = "零一二三四五六七八九";
+  const num = n => n.length === 2 && n[0] !== "0"
+    ? (n[0] === "1" ? "" : D[n[0]]) + "十" + (n[1] === "0" ? "" : D[n[1]])
+    : [...n].map(c => D[c]).join("");
+  return [...text.normalize("NFKC").toUpperCase().replace(/[0-9]+/g, num).replace(/[^\p{L}\p{N}]/gu, "")];
+}
+const dictKey = c => "她它".includes(c) ? "他" : c;     // 他/她/它 đọc giống hệt nhau nên coi là một
+/* So từng chữ bằng khoảng cách sửa ngắn nhất → danh sách [loại, chữ]: hit đúng, bad sai/thừa, gap thiếu */
+function dictDiff(want, got) {
+  const n = want.length, m = got.length, cost = (i, j) => dictKey(want[i]) === dictKey(got[j]) ? 0 : 1;
+  const d = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => i ? (j ? 0 : i) : j));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    d[i][j] = Math.min(d[i - 1][j - 1] + cost(i - 1, j - 1), d[i - 1][j] + 1, d[i][j - 1] + 1);
+  const out = [];
+  for (let i = n, j = m; i || j;) {
+    if (i && j && d[i][j] === d[i - 1][j - 1] + cost(i - 1, j - 1)) { i--; j--; out.push([cost(i, j) ? "bad" : "hit", got[j]]); }
+    else if (i && d[i][j] === d[i - 1][j] + 1) { i--; out.push(["gap", "＿"]); }
+    else { j--; out.push(["bad", got[j]]); }
+  }
+  return out.reverse();
+}
+function checkDictation(veil, box, answer, typed) {
+  const res = box.querySelector(".res"), want = dictChars(answer), got = dictChars(typed);
+  const line = (cls, text) => { const el = document.createElement("div"); el.className = cls; el.textContent = text; res.append(el); return el; };
+  res.textContent = ""; res.className = "res";
+  if (!got.length) { line("", "Bạn chưa viết gì. Bấm loa để nghe lại rồi viết nhé."); return; }
+  const diff = dictDiff(want, got), hit = diff.filter(x => x[0] === "hit").length;
+  if (hit === diff.length) {
+    res.classList.add("ok");
+    line("", "✅ Chính xác! Bạn viết khớp với câu vừa nghe.");
+    if (!veil.classList.contains("open")) veil.querySelector(".eye").click();     // đúng rồi thì mở chữ, pinyin, nghĩa để đối chiếu
+    return;
+  }
+  line("", `❌ Chưa khớp: đúng ${hit}/${want.length} chữ.`);
+  const row = line("diff", "");
+  for (let i = 0; i < diff.length;) {
+    const cls = diff[i][0]; let j = i;
+    while (j < diff.length && diff[j][0] === cls) j++;                       // gom các chữ liền nhau cùng loại
+    const el = document.createElement("span"); el.className = cls;
+    el.textContent = cls === "gap" && j - i > 5 ? `＿＿…(thiếu ${j - i} chữ)` : diff.slice(i, j).map(x => x[1]).join("");
+    row.append(el); i = j;
+  }
+  line("", "Gạch đỏ: chữ sai hoặc thừa · ＿: chỗ còn thiếu. Nghe lại rồi sửa, hoặc bấm con mắt để xem đáp án.");
+}
 
 /* ======================= BẬT/TẮT PINYIN & NGHĨA ======================= */
 function bindToggle(id, cls) {
